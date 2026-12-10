@@ -1,0 +1,20 @@
+{
+  "name": "外部轴协同工艺骨架",
+  "description": "机器人 + 外部轴（地轨/变位机）分段加工，可选上下料",
+  "folderPath": ["工艺骨架", "外部轴协同"],
+  "workpiece": {"name": "待加工工件", "position": [0.6, 0, 0.75], "size": [0.6, 0.3], "thickness": 0.01},
+  "loopWorkpieces": false,
+  "nodes": [
+    {"id": "load", "type": "workflow", "position": {"x": 60, "y": 120}, "data": {"type": "handling", "runtimeType": "handling", "label": "上料（可选）", "name": "上料（可选）", "parameters": {"handlingType": "loading", "destinationMode": "auto", "safeHeightMm": 200}}},
+    {"id": "process-a", "type": "workflow", "position": {"x": 320, "y": 60}, "data": {"type": "cutting", "runtimeType": "cutting", "label": "工位 A 工艺", "name": "工位 A 工艺", "parameters": {"safeHeightMm": 100, "tcpToleranceDeg": 10, "flangeTiltLimitDeg": 30, "useExternalAxes": true}}},
+    {"id": "wait", "type": "workflow", "position": {"x": 580, "y": 60}, "data": {"type": "waiting", "runtimeType": "waiting", "label": "外部轴换位等待", "name": "外部轴换位等待", "parameters": {"useExternalAxes": true, "tcpOffsetMm": [0, 0, 800], "externalAxisOffsets": {}}}},
+    {"id": "process-b", "type": "workflow", "position": {"x": 840, "y": 60}, "data": {"type": "cutting", "runtimeType": "cutting", "label": "工位 B 工艺", "name": "工位 B 工艺", "parameters": {"safeHeightMm": 100, "tcpToleranceDeg": 10, "flangeTiltLimitDeg": 30, "useExternalAxes": true}}},
+    {"id": "unload", "type": "workflow", "position": {"x": 1100, "y": 120}, "data": {"type": "handling", "runtimeType": "handling", "label": "下料（可选）", "name": "下料（可选）", "parameters": {"handlingType": "unloading", "destinationMode": "auto", "safeHeightMm": 200}}}
+  ],
+  "edges": [
+    {"id": "e-load-a", "source": "load", "target": "process-a"},
+    {"id": "e-a-wait", "source": "process-a", "target": "wait"},
+    {"id": "e-wait-b", "source": "wait", "target": "process-b"},
+    {"id": "e-b-unload", "source": "process-b", "target": "unload"}
+  ]
+}

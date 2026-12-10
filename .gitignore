@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.runtime/
+.venv/
+assets/*.zip
+assets/*.zip.tmp
+assets/platform-manifest.json
+assets/library-index.json

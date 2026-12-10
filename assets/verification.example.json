@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {"name": "平台启动与场景加载", "status": "not_run", "result": "尚未运行", "evidence": []},
+    {"name": "运动学与 TCP 朝向", "status": "not_run", "result": "尚未验证", "evidence": []},
+    {"name": "可动结构轴关系与末端工具 TCP 截图确认", "status": "not_run", "result": "尚未确认", "evidence": []},
+    {"name": "工艺路径与可达性", "status": "not_run", "result": "尚未规划", "evidence": []},
+    {"name": "干涉与回放", "status": "not_run", "result": "尚未回放", "evidence": []}
+  ],
+  "cycleEstimate": {"valueSeconds": null, "method": "", "limitations": []},
+  "limitations": ["结构检查不等于运动、碰撞或真实工艺质量验证"]
+}

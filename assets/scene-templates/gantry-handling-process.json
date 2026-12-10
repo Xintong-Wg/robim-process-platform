@@ -1,0 +1,18 @@
+{
+  "name": "桁架上下料与机器人工艺骨架",
+  "description": "搬运桁架/地轨 + 独立工艺机器人 + 等待点协同",
+  "folderPath": ["工艺骨架", "桁架上下料"],
+  "workpiece": {"name": "待加工工件", "position": [0.6, 0, 0.75], "size": [0.4, 0.3], "thickness": 0.01},
+  "loopWorkpieces": true,
+  "nodes": [
+    {"id": "load", "type": "workflow", "position": {"x": 60, "y": 120}, "data": {"type": "handling", "runtimeType": "handling", "label": "桁架上料", "name": "桁架上料", "parameters": {"handlingType": "loading", "destinationMode": "auto", "safeHeightMm": 300, "useExternalAxes": true}}},
+    {"id": "process", "type": "workflow", "position": {"x": 320, "y": 120}, "data": {"type": "cutting", "runtimeType": "cutting", "label": "机器人工艺", "name": "机器人工艺", "parameters": {"safeHeightMm": 100, "tcpToleranceDeg": 10, "flangeTiltLimitDeg": 30, "useExternalAxes": false}}},
+    {"id": "wait", "type": "workflow", "position": {"x": 580, "y": 120}, "data": {"type": "waiting", "runtimeType": "waiting", "label": "工艺机器人等待", "name": "工艺机器人等待", "parameters": {"useExternalAxes": false, "tcpOffsetMm": [0, 0, 800]}}},
+    {"id": "unload", "type": "workflow", "position": {"x": 840, "y": 120}, "data": {"type": "handling", "runtimeType": "handling", "label": "桁架下料", "name": "桁架下料", "parameters": {"handlingType": "unloading", "destinationMode": "auto", "safeHeightMm": 300, "useExternalAxes": true}}}
+  ],
+  "edges": [
+    {"id": "e-load-process", "source": "load", "target": "process"},
+    {"id": "e-process-wait", "source": "process", "target": "wait"},
+    {"id": "e-wait-unload", "source": "wait", "target": "unload"}
+  ]
+}

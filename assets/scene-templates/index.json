@@ -1,0 +1,23 @@
+[
+  {
+    "id": "fixed-station-process",
+    "name": "固定工位工艺（可选上下料）",
+    "description": "机器人 + 固定工艺台；上料/下料搬运节点默认启用，无搬运需求时删除首尾搬运节点即可",
+    "topology": "handling(load) -> process -> handling(unload)",
+    "requiredRoles": ["robot", "process-table"]
+  },
+  {
+    "id": "gantry-handling-process",
+    "name": "桁架/地轨上下料 + 机器人工艺",
+    "description": "搬运机器人（桁架或地轨）负责上料、转序与下料，工艺机器人执行加工；含等待点协调双机节拍",
+    "topology": "gantry-load -> process -> wait -> gantry-unload",
+    "requiredRoles": ["handling-gantry-or-rail", "process-robot", "process-table"]
+  },
+  {
+    "id": "external-axis-process",
+    "name": "外部轴协同工艺",
+    "description": "机器人 + 地轨/变位机等外部轴协同加工，可选上下料；等待点用于外部轴换工位",
+    "topology": "handling(load, optional) -> process(ext-axis) -> wait -> process(ext-axis)",
+    "requiredRoles": ["process-robot", "external-axis", "process-table"]
+  }
+]

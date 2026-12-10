@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "assetId": "填写唯一资产ID",
+  "name": "填写设备或工具名称",
+  "assetKind": "robot | external-axis | gantry | rail | tool | static-fixture",
+  "source": {
+    "manufacturer": "",
+    "model": "",
+    "origin": "用户指定 | 平台按需求匹配 | 参数化生成 | 法兰截取",
+    "inputFiles": [],
+    "notes": ""
+  },
+  "kinematics": {
+    "representation": "urdf | parametric | static",
+    "rootLink": "",
+    "flangeLink": "",
+    "joints": [
+      {"name": "joint_1", "type": "revolute | prismatic | fixed", "axis": [0, 0, 1], "zeroDegOrMm": 0, "lower": -180, "upper": 180, "unit": "deg | mm"}
+    ],
+    "payloadKg": null,
+    "reachMm": null
+  },
+  "tcp": {
+    "toolLink": "",
+    "positionMm": [0, 0, 0],
+    "mountRotationDeg": [0, 0, 0],
+    "workingAxis": "+Z",
+    "kind": "cutting | handling | grinding | welding | camera"
+  },
+  "verification": {
+    "axisMotionChecked": false,
+    "tcpScreenshot": "",
+    "confirmedBy": "",
+    "status": "pending | verified"
+  }
+}
