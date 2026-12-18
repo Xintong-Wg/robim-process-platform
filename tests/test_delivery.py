@@ -107,6 +107,8 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse((self.project / 'node_modules').exists())
         self.assertFalse((self.project / 'src/backup_old').exists())
         self.assertTrue((self.project / 'tools/setup_platform.py').is_file())
+        self.assertTrue((self.project / 'tools/audit_scene_assembly.mjs').is_file())
+        self.assertTrue((self.project / 'tools/validate_project.py').is_file())
         with zipfile.ZipFile(self.skill / 'assets/platform-template.zip') as archive:
             self.assertNotIn('node_modules/excluded.js', archive.namelist())
         index = read_json(self.skill / 'assets/library-index.json')
@@ -160,6 +162,17 @@ class DeliveryTests(unittest.TestCase):
         write_json(self.project / 'delivery/verification.json', {'checks': [{'name': 'Motion', 'status': 'pass', 'evidence': ['delivery/motion.txt']}]})
         self.assertEqual(validate_project(self.project)['status'], 'pass')
 
+    def test_validation_blocks_delivery_without_tool_assembly_contract(self):
+        self.initialize_customer()
+        self.confirm()
+        requirements = read_json(self.project / 'delivery/requirements.json')
+        requirements['assetModeling']['toolExtractions'] = [{'assetId': 'robot-a'}]
+        write_json(self.project / 'delivery/requirements.json', requirements)
+        report = validate_project(self.project)
+        self.assertTrue(any('sceneAssembly' in error for error in report['errors']))
+        with self.assertRaisesRegex(ValueError, 'sceneAssembly'):
+            package_project(self.project, self.root / 'blocked.zip')
+
     def test_validation_detects_broken_task_dependency_and_urdf(self):
         scene_path = self.initialize_customer()
         self.confirm()
@@ -210,6 +223,9 @@ class DeliveryTests(unittest.TestCase):
             proposal = archive.read('delivery/方案.html').decode('utf-8')
             self.assertIn('未验证', proposal)
             self.assertNotIn('fixture-only-secret', proposal)
+            bundle = json.loads(archive.read('robim-package.json'))
+            self.assertEqual(bundle['kind'], 'project-bundle')
+            self.assertEqual(bundle['contractVersion'], 1)
         unpacked = self.root / 'unpacked'
         extract_archive(output, unpacked)
         self.assertEqual(validate_project(unpacked)['status'], 'pass')
@@ -226,26 +242,67 @@ class DeliveryTests(unittest.TestCase):
             package_project(self.project, self.root / 'stale.zip')
         self.assertFalse((self.root / 'stale.zip').exists())
 
-    def test_scaffold_generates_process_package_and_blocks_overwrite(self):
+    def test_proposal_resolves_sources_and_locks_engineering_basis(self):
         self.initialize_customer()
-        write_json(self.project / 'src/processStrategyRegistry.js', {})
-        (self.project / 'src/processPackages').mkdir(parents=True)
+        self.confirm()
+        basis_path = self.project / 'delivery/engineering-basis.json'
+        basis = {
+            'sources': [{'id': 'manual', 'title': 'Installation manual', 'url': 'https://example.org/manual',
+                         'checkedAt': '2026-12-17'}],
+            'decisions': [
+                {'sourceId': 'manual', 'objectId': 'tool-a', 'parameter': 'flange',
+                 'pageOrClauseOrDrawing': 'Figure 5'},
+                {'sourceId': 'legacy', 'url': 'https://example.org/case', 'checkedAt': '2026-12-17'},
+                {'sourceId': 'missing-date', 'url': 'https://example.org/unverified'},
+                {'sourceId': 'local-only', 'url': 'file:///manual.pdf', 'checkedAt': '2026-12-17'},
+            ],
+        }
+        write_json(basis_path, basis)
+        proposal = make_proposal(self.project).read_text(encoding='utf-8')
+        for value in ('Installation manual', 'Figure 5', 'tool-a / flange', 'https://example.org/case'):
+            self.assertIn(value, proposal)
+        for value in ('missing-date', 'local-only'):
+            self.assertNotIn(value, proposal)
+        basis['decisions'][0]['pageOrClauseOrDrawing'] = 'Figure 6'
+        write_json(basis_path, basis)
+        with self.assertRaisesRegex(ValueError, 'engineering-basis'):
+            package_project(self.project, self.root / 'stale-references.zip')
+        basis['checkedAt'] = '2026-12-17'
+        basis['decisions'][2].update(sourceId='project-date', url='https://example.org/report')
+        write_json(basis_path, basis)
+        self.assertIn('project-date', make_proposal(self.project).read_text(encoding='utf-8'))
+
+    def test_scaffold_generates_pluggable_package_and_blocks_overwrite(self):
+        self.initialize_customer()
         args = SimpleNamespace(category='表面处理', zone='打磨区', speed=50, travel_speed=150, tcp_tolerance=5, flange_tilt=25)
         package = scaffold(self.project, 'grinding', '打磨', args)
-        self.assertTrue((package / 'path.js').is_file())
-        self.assertTrue((package / 'process-package.json').is_file())
-        self.assertTrue((self.project / 'server/skills/grinding.py').is_file())
-        self.assertIn("import './grinding/index.js';", (self.project / 'src/processPackages/index.js').read_text(encoding='utf-8'))
+        self.assertEqual(package, self.project / 'resources/packages/process-package/robim.grinding')
+        self.assertTrue((package / 'path.mjs').is_file())
+        self.assertTrue((package / 'path.test.mjs').is_file())
+        manifest = read_json(package / 'robim-package.json')
+        self.assertEqual(manifest['kind'], 'process-package')
+        self.assertEqual(manifest['runtimeType'], 'grinding')
+        self.assertEqual(manifest['files'][0]['path'], 'path.mjs')
+        self.assertFalse((self.project / 'server/skills/grinding.py').exists())
         with self.assertRaisesRegex(ValueError, '已存在'):
             scaffold(self.project, 'grinding', '打磨', args)
         with self.assertRaisesRegex(ValueError, '非法或保留'):
             scaffold(self.project, 'cutting', '切割', args)
 
     def test_topology_template_installs_workflow_and_workpiece(self):
+        from export_test_parts import export_test_parts
         shutil.copytree(SKILL_ROOT / 'assets/scene-templates', self.skill / 'assets/scene-templates')
         initialize(self.project, 'Skeleton', skill=self.skill, template_id='fixed-station-process')
         scene = read_json(next((self.project / 'resources/scenes').glob('*.json')))
-        self.assertEqual(len(scene['process']['workpieces']), 1)
+        self.assertEqual(len(scene['process']['workpieces']), 4)
+        self.assertEqual(len([item for item in scene['instances'] if item.get('isTestWorkpiece')]), 4)
+        self.assertEqual(scene['process']['tasks'][0]['workpieceIds'], [part['id'] for part in scene['process']['workpieces']])
+        output = export_test_parts(self.project, output=self.root / 'parts.zip')
+        with zipfile.ZipFile(output) as archive:
+            document = json.loads(archive.read('robim-test-parts.json'))
+            self.assertEqual(document['kind'], 'robim-test-parts')
+            self.assertEqual(len(document['workpieces']), 4)
+            self.assertEqual(len(document['meshAssets']), 1)
         workflow_id = scene['process']['workflow']['id']
         self.assertEqual([node['data']['type'] for node in scene['process']['workflow']['nodes']], ['handling', 'cutting', 'handling'])
         self.assertTrue((self.project / f'resources/workflows/versions/{workflow_id}/1.json').is_file())

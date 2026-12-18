@@ -6,6 +6,6 @@
     {"name": "工艺路径与可达性", "status": "not_run", "result": "尚未规划", "evidence": []},
     {"name": "干涉与回放", "status": "not_run", "result": "尚未回放", "evidence": []}
   ],
-  "cycleEstimate": {"valueSeconds": null, "method": "", "limitations": []},
+  "cycleEstimate": {"scope": "", "breakdown": [], "valueSeconds": null, "method": "", "bottleneck": "", "limitations": []},
   "limitations": ["结构检查不等于运动、碰撞或真实工艺质量验证"]
 }

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-17",
+  "rule": "工作台（工作平面）禁止无依据的'平板桌'。必须按本资产选切割台型式并引用来源；场景中没有匹配的型式时，先补调研登记到本文件再建模。",
+  "tableTypes": [
+    {
+      "id": "downdraft-zoned-table",
+      "label": "干式分区抽风割台（downdraft burn table）",
+      "mechanics": [
+        "台体分区风道 + 分区抽风阀：只有切割点所在分区抽风，降低总风量与除尘器规格（Tama Aernova：分区由切割机激活，集中吸点）",
+        "大跨度方案用吹吸式：一侧滑动吸风道随割炬移动，对侧轴流风机吹风口，吹吸风口与切割头保持在一条线上（山东艾西特）",
+        "承载格栅条（slats）可更换；排烟台带浮渣收集与吸尘（海宝 XPR300 龙门方案口径）",
+        "清渣方式分档：人工清渣（manual cleanout，长台费时）/ 自清洁输送带式（Messer Slagger：振动输送带收集小件与废渣，等压风道抽风）",
+        "机架为重载型钢焊接结构，需时效去应力（重型龙门割台厂家口径）"
+      ],
+      "applicableScenario": "龙门/大幅面板材等离子与火焰切割；机器人坡口站的零件切割台也可借鉴分区抽风",
+      "sources": [
+        {"url": "https://us.messer-cutting.com/products/slagger-plus/", "type": "official", "checkedAt": "2026-12-17", "note": "Messer Slagger Plus：自清洁割台与 downdraft 定义"},
+        {"url": "https://us.messer-cutting.com/products/additional-burn-table-types/", "type": "official", "checkedAt": "2026-12-17", "note": "Messer：zoned and ducted / manual cleanout 清渣方式分档"},
+        {"url": "https://www.tamaaernova.com/en/125-downdraft-table-for-plasma-thermal-cutting.html", "type": "official", "checkedAt": "2026-12-17", "note": "分区激活抽风减少风量"},
+        {"url": "http://www.echtnc.com/xwrd_9_365.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "吹吸式除尘系统结构"},
+        {"url": "https://cn.honeybeecutting.com/products/5-axis-cnc-gantry-bevel-plasma-cuttng-system-xpr300-hypertherm", "type": "datasheet", "checkedAt": "2026-12-17", "note": "排烟台、可更换格栅、浮渣收集、吸尘"},
+        {"url": "https://www.whlxcnc.cn/steelPlateCutter/1", "type": "datasheet", "checkedAt": "2026-12-17", "note": "重载龙门割台：加厚整体机架时效去应力"}
+      ]
+    },
+    {
+      "id": "water-table",
+      "label": "水割台（water table）",
+      "mechanics": [
+        "整床 4-6 英寸水深捕获热量/烟尘/熔渣；高端用气囊调水位（air bladder）",
+        "可设集水坑（sump）：停用时排水以便取小件、清台、减少蒸发",
+        "优点：初投资低、抑尘降噪、无大型除尘器；缺点：挂渣、污泥与废水处置、水位维护",
+        "坡口/型钢不贴格栅切时水台抑制效果打折扣（烟尘从水面以上逃逸）"
+      ],
+      "applicableScenario": "预算敏感、环保要求中等的中小幅面等离子切割；不适合要求低挂渣的精细坡口场景",
+      "sources": [
+        {"url": "https://westcottplasma.com/water-table-vs-downdraft-cnc-plasma-cutting-tables/", "type": "datasheet", "checkedAt": "2026-12-17", "note": "水深、sump、气囊调水位细节"},
+        {"url": "https://www.actdustcollectors.com/blog/water-table-vs-downdraft-table-plasma-cutting", "type": "datasheet", "checkedAt": "2026-12-17", "note": "水台 vs 抽风台对比表（污染控制/空气质量/投资）"}
+      ]
+    },
+    {
+      "id": "robot-bevel-fixture-table",
+      "label": "机器人坡口站料台（等高支撑 + 双工位分隔）",
+      "mechanics": [
+        "料台上表面设等高支撑柱阵列：零件任意摆放时底面等高，防切割穿台（熵智/萨福方案：切割平台间隔等高柱）",
+        "专用坡口切割台支持零件上下两面加工（ERL special bevel cutting table 口径：top and bottom side）",
+        "滑移分隔墙把料台分为多个作业区：切割与上下料并行，或单双工位切换（ERL BIBER 配置项）",
+        "台面不抽风时配整体除尘房/过滤系统（ERL：filter systems 可室内或室外安装）",
+        "需要定位基准时设定位柱插孔 + 锥形定位柱（轨交装备论文：格栅组合平台 + 定位柱插入孔）"
+      ],
+      "applicableScenario": "机器人二次坡口工作站（零件已下料、任意摆放免工装）——本司坡切主力场景",
+      "sources": [
+        {"url": "https://www.erl-cutting.com/en/products/robot-cutting-system-biber", "type": "official", "checkedAt": "2026-12-17", "note": "ERL：专用坡口切割台上下两面加工、滑移分隔墙多作业区、过滤系统"},
+        {"url": "http://www.sahuu.com/pro_detil_%E5%85%8D%E7%A4%BA%E6%95%99%E5%9D%A1%E5%8F%A3%E6%9C%BA%E5%99%A8%E4%BA%BA.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "萨福免示教坡口机器人：切割平台等高柱、料台数量多工位"},
+        {"url": "http://r-cos.lotut.com/zhuanli/detail.html?id=672e1bfb51ab240a087db8bf", "type": "datasheet", "checkedAt": "2026-12-17", "note": "专利：切割平台等高柱布置"},
+        {"url": "https://mf.mw1950.com/cn/article/pdf/preview/10.3969/j.issn.1674-165X.2016.16.007.pdf", "type": "datasheet", "checkedAt": "2026-12-17", "note": "《三维切割技术在轨道交通装备制造中的应用研究》：格栅/网分段组合平台 + 定位柱插孔"}
+      ]
+    },
+    {
+      "id": "self-cleaning-conveyor-table",
+      "label": "自清洁割台（振动输送带清渣）",
+      "mechanics": [
+        "格栅下方纵向振动输送带：小件与废渣穿格栅落带，输送出台体收集（MicroStep 船厂案例：Tecloga 自清洁切割台 + 振动输送机）",
+        "等压风道分配抽风；适合多班制连续生产的大台面",
+        "成本高，适合船厂/钢构中心 20m+ 级大台"
+      ],
+      "applicableScenario": "大台面、多班制、连续生产的龙门切割线（船厂拼板线级）",
+      "sources": [
+        {"url": "https://www.microstep.eu/references/the-best-overall-package-the-most-capabilities/", "type": "official", "checkedAt": "2026-12-17", "note": "MicroStep：Tecloga 自清洁台、振动输送带、等压风道"}
+      ]
+    }
+  ],
+  "selectionNotes": [
+    "机器人坡口工作站（本项目主力）：优先 robot-bevel-fixture-table 型式；台面大或共用抽风时叠加 downdraft 分区抽风",
+    "龙门大件拼板线：downdraft-zoned（多班制大台升级 self-cleaning-conveyor）",
+    "预算敏感且质量要求一般：才考虑 water-table，并在方案中写明挂渣/废水代价",
+    "工作台承载需按最大工件重量 + 割渣堆积校核；只满足'看起来能放'不发布"
+  ]
+}

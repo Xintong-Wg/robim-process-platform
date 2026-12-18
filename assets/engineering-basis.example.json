@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "note": "结构示例；空数组表示尚无依据，不代表通过。填实际资料和证据，不能原样当成交付验收。",
+  "sources": [],
+  "decisions": [],
+  "assets": [],
+  "recordFields": {
+    "sources": [
+      "id",
+      "publisher",
+      "title",
+      "url",
+      "revision",
+      "checkedAt",
+      "localPath",
+      "sha256",
+      "accessLevel",
+      "permissionEvidence",
+      "applicability"
+    ],
+    "decisions": [
+      "id",
+      "objectId",
+      "parameter",
+      "unit",
+      "sourceId",
+      "pageOrClauseOrDrawing",
+      "sourceValue",
+      "adoptedValue",
+      "calculationEvidence",
+      "assumptions",
+      "verificationStatus",
+      "evidencePaths"
+    ],
+    "assets": [
+      "assetId",
+      "manufacturer",
+      "model",
+      "partNumber",
+      "revision",
+      "sourceId",
+      "sourceFile",
+      "sourceSha256",
+      "permissionScope",
+      "intendedUse",
+      "units",
+      "coordinateConvention",
+      "conversionToolVersion",
+      "linkMapping",
+      "unknowns",
+      "validationEvidence"
+    ]
+  }
+}

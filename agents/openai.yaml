@@ -1,4 +1,6 @@
 interface:
   display_name: "RoBIM 工艺平台与方案生成"
-  short_description: "根据客户需求生成搬运上下料（可选）+ 工艺过程的可运行仿真平台、工艺策略包与验证方案"
+  short_description: "先做竞品公司调研，再把工艺需求搭成可演示的仿真 Demo 和方案"
+  icon_small: "./assets/cover-small.png"
+  icon_large: "./assets/cover.png"
   default_prompt: "使用 robim-process-platform 技能，基于客户需求和模型生成可运行的仿真平台与方案；优先选择标准拓扑模板，新工艺先确认工艺定义、TCP 朝向、可动结构 URDF 化、机器人选型和末端工具截取，并通过工艺策略包脚手架实现与三层验证。"

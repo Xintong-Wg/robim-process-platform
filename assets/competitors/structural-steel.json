@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "productLine": "structural-steel",
+  "productLineLabel": "型钢线",
+  "checkedAt": "2026-12-17",
+  "status": "skeleton-only",
+  "note": "骨架待填。核心竞品：金凤、HGG。调研时按 bevel-cutting.json 同款字段结构补全。",
+  "competitors": []
+}

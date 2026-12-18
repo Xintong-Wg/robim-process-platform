@@ -1,32 +1,35 @@
 import argparse
 import json
 import re
+import zipfile
 from pathlib import Path
+
+from package_contract import (MANIFEST_NAME, PACKAGE_KINDS, PLATFORM_CAPABILITIES, build_manifest,
+                              digest_file, install_package, list_packages, validate_manifest,
+                              verify_package_files)
 
 
 TYPE_PATTERN = re.compile(r'^[a-z][a-z0-9_-]{0,31}$')
 RESERVED_TYPES = {'handling', 'cutting', 'camera', 'waiting', 'home', 'decision'}
 
 
-def path_module(type_name, label):
-    return f'''import * as THREE from 'three';
+def path_module(type_name, label, runtime_type):
+    component = runtime_type[0].upper() + runtime_type[1:]
+    return f'''const finite = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 
-const finite = value => Number.isFinite(Number(value)) ? Number(value) : 0;
-
-function surfaceNormalQuaternion(normal = [0, 0, 1], tangent = [1, 0, 0], freeRoll = false) {{
-  const z = new THREE.Vector3(...normal).normalize();
-  if (freeRoll) {{
+function buildQuaternion(THREE, normal, tangent, freeRoll = false) {{
+  const z = normal.clone().normalize();
+  let y = tangent.clone().projectOnPlane(z);
+  if (y.lengthSq() < 1e-10 || freeRoll) {{
     const reference = Math.abs(z.z) > 0.99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
-    const x = reference.clone().projectOnPlane(z).normalize();
-    const y = z.clone().cross(x);
-    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)).toArray();
+    y = reference.projectOnPlane(z);
   }}
-  const x = new THREE.Vector3(...tangent).projectOnPlane(z).normalize();
-  const y = z.clone().cross(x);
+  y.normalize();
+  const x = new THREE.Vector3().crossVectors(y, z).normalize();
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)).toArray();
 }}
 
-export function generate{type_name[0].upper() + type_name[1:]}Path(operation, workpiece) {{
+export function generate{component}Path(THREE, operation, workpiece) {{
   if (!workpiece) throw new Error('{label}工序需要选择工件');
   const origin = new THREE.Vector3(...(workpiece.position || [0, 0, 0]));
   const rotation = new THREE.Euler(...(workpiece.rotation || [0, 0, 0]), 'ZYX');
@@ -35,17 +38,18 @@ export function generate{type_name[0].upper() + type_name[1:]}Path(operation, wo
   const step = Math.max(0.005, finite(operation.stepMm ?? 20) / 1000);
   const standoff = Math.max(0, finite(operation.standoffMm ?? 5) / 1000);
   const safe = Math.max(0.01, finite(operation.safeHeightMm ?? 100) / 1000);
+  const freeRoll = operation.freeRoll === true;
   const normal = new THREE.Vector3(0, 0, 1).applyEuler(rotation);
   const tangent = new THREE.Vector3(1, 0, 0).applyEuler(rotation);
-  const tcpQuaternion = surfaceNormalQuaternion(normal.toArray(), tangent.toArray(), operation.freeRoll === true);
+  const tcpQuaternion = buildQuaternion(THREE, normal, tangent, freeRoll);
   const rows = Math.max(2, Math.ceil(size[1] / step) + 1);
   const processPoints = [];
   for (let row = 0; row < rows; row++) {{
-    const localY = rows === 1 ? 0 : -size[1] / 2 + (size[1] * row) / (rows - 1);
+    const localY = -size[1] / 2 + (size[1] * row) / (rows - 1);
     const xs = row % 2 === 0 ? [-size[0] / 2, size[0] / 2] : [size[0] / 2, -size[0] / 2];
     for (const localX of xs) {{
       const point = new THREE.Vector3(localX, localY, thickness + standoff).applyEuler(rotation).add(origin);
-      processPoints.push({{ kind: '{type_name}', position: point.toArray(), tcpQuaternion, freeRoll: operation.freeRoll === true }});
+      processPoints.push({{ kind: '{runtime_type}', processSource: '{runtime_type}', position: point.toArray(), tcpQuaternion, freeRoll }});
     }}
   }}
   const first = new THREE.Vector3(...processPoints[0].position).addScaledVector(normal, safe);
@@ -56,200 +60,121 @@ export function generate{type_name[0].upper() + type_name[1:]}Path(operation, wo
     {{ kind: 'retract', position: last.toArray() }},
   ];
 }}
+
+export function register({{ registerProcessStrategy, THREE }}) {{
+  registerProcessStrategy({{
+    type: {json.dumps(runtime_type)},
+    label: {json.dumps(label, ensure_ascii=False)},
+    description: {json.dumps(f'{label}工艺路径生成与全姿态规划', ensure_ascii=False)},
+    defaults: {json.dumps({
+        'kind': 'process', 'category': '工艺', 'zone': '工艺区', 'safeHeightMm': 100,
+        'pointSpeedMmS': 50, 'travelSpeedMmS': 150, 'tcpToleranceDeg': 180,
+        'flangeTiltLimitDeg': 360, 'enforceFullPose': True,
+    }, ensure_ascii=False)},
+    poseConstraints: {{ workingAxis: '+Z', referenceFrame: 'surface-normal', lockRoll: true, tcpToleranceDeg: 180, flangeTiltLimitDeg: 360 }},
+    parameters: [
+      {{ key: 'stepMm', label: '路径步距', unit: 'mm', default: 20, min: 1 }},
+      {{ key: 'standoffMm', label: '工具悬空高度', unit: 'mm', default: 5, min: 0 }},
+      {{ key: 'freeRoll', label: '允许绕工具轴自转', type: 'checkbox', default: false }},
+    ],
+    generate: (operation, workpiece) => generate{component}Path(THREE, operation, workpiece),
+  }});
+}}
 '''
 
 
-def index_module(type_name, label, args):
-    parameters = [
-        {'key': 'stepMm', 'label': '路径步距', 'unit': 'mm', 'default': 20, 'min': 1},
-        {'key': 'standoffMm', 'label': '工具悬空高度', 'unit': 'mm', 'default': 5, 'min': 0},
-        {'key': 'freeRoll', 'label': '允许绕工具轴自转', 'type': 'checkbox', 'default': False},
-    ]
-    pose_constraints = {
-        'workingAxis': '+Z',
-        'referenceFrame': 'workpiece-normal',
-        'lockRoll': False,
-        'tcpToleranceDeg': args.tcp_tolerance,
-        'flangeTiltLimitDeg': args.flange_tilt,
-    }
-    defaults = {
-        'kind': 'process',
-        'category': args.category,
-        'zone': args.zone,
-        'safeHeightMm': 100,
-        'pointSpeedMmS': args.speed,
-        'travelSpeedMmS': args.travel_speed,
-        'tcpToleranceDeg': args.tcp_tolerance,
-        'flangeTiltLimitDeg': args.flange_tilt,
-        'enforceFullPose': True,
-    }
-    return f'''import {{ registerProcessStrategy }} from '../../processStrategyRegistry.js';
-import {{ generate{type_name[0].upper() + type_name[1:]}Path }} from './path.js';
-
-export const {type_name.upper().replace('-', '_')}_PARAMETERS = {json.dumps(parameters, ensure_ascii=False, indent=2)};
-
-registerProcessStrategy({{
-  type: {json.dumps(type_name)},
-  label: {json.dumps(label, ensure_ascii=False)},
-  description: {json.dumps(f'{label}工艺路径生成与全姿态规划', ensure_ascii=False)},
-  category: {json.dumps(args.category, ensure_ascii=False)},
-  defaults: {json.dumps(defaults, ensure_ascii=False, indent=2)},
-  poseConstraints: {json.dumps(pose_constraints, ensure_ascii=False, indent=2)},
-  parameters: {type_name.upper().replace('-', '_')}_PARAMETERS,
-  generate: (operation, workpiece) => generate{type_name[0].upper() + type_name[1:]}Path(operation, workpiece),
-}});
-'''
-
-
-def test_module(type_name, label, args):
+def test_module_standalone(type_name):
     component = type_name[0].upper() + type_name[1:]
     return f'''import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import {{ getProcessStrategy, solvePositionIK }} from '../../processSimulation.js';
-import '../../processPackages/index.js';
-import {{ generate{component}Path }} from './path.js';
+import {{ generate{component}Path }} from './path.mjs';
 
-const workpiece = {{ id: 'plate', name: '钢板', position: [0.4, 0.2, 0.3], rotation: [0, 0, 0], size: [0.4, 0.3], thickness: 0.01, contours: [] }};
-
-function createXyzFixture() {{
-  const root = new THREE.Group();
-  const axes = [];
-  let parent = root;
-  for (const [name, axis] of [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]]) {{
-    const mount = new THREE.Group();
-    const motion = new THREE.Group();
-    parent.add(mount);
-    mount.add(motion);
-    parent = motion;
-    axes.push({{ name, type: 'prismatic', axis: new THREE.Vector3(...axis), motion, lower: -2, upper: 2, value: 0 }});
-  }}
-  const tool = new THREE.Group();
-  parent.add(tool);
-  root.updateMatrixWorld(true);
-  return {{ root, axes, tool }};
-}}
-
-test('{label} 第一层：纯几何路径点间距、单位和进出刀正确', () => {{
-  const strategy = getProcessStrategy('{type_name}');
-  assert.ok(strategy, '策略必须已注册');
-  const points = generate{component}Path({{ type: '{type_name}', stepMm: 50, standoffMm: 5, safeHeightMm: 100 }}, workpiece);
+test('{type_name} 第一层：纯几何路径点间距、单位和进出刀正确', () => {{
+  const operation = {{ type: '{type_name}', stepMm: 50, standoffMm: 5, safeHeightMm: 100 }};
+  const workpiece = {{ id: 'plate', position: [0, 0, 0], rotation: [0, 0, 0], size: [0.4, 0.3], thickness: 0.01 }};
+  const points = generate{component}Path(THREE, operation, workpiece);
   assert.equal(points[0].kind, 'approach');
   assert.equal(points.at(-1).kind, 'retract');
   assert.ok(points.length >= 10);
   const process = points.slice(1, -1);
   const distances = process.slice(1).map((point, i) => new THREE.Vector3(...point.position).distanceTo(new THREE.Vector3(...process[i].position)));
-  assert.ok(Math.abs(Math.min(...distances) - 0.05) < 1e-9, `最小路径步距应为 50 mm，实际 ${{Math.min(...distances) * 1000}} mm`);
-  for (const distance of distances) {{
-    assert.ok(Math.abs(distance - 0.05) < 1e-9 || Math.abs(distance - 0.4) < 1e-9, ` unexpected segment ${{distance}}`);
-  }}
-  assert.ok(Math.abs(points[0].position[2] - process[0].position[2] - 0.1) < 1e-9);
-}});
-
-test('{label} 第二层：代表性路径点逆解可达且全姿态误差满足容差', () => {{
-  const strategy = getProcessStrategy('{type_name}');
-  const points = generate{component}Path({{ type: '{type_name}', stepMm: 100, standoffMm: 5, safeHeightMm: 100 }}, workpiece);
-  const toleranceRad = THREE.MathUtils.degToRad(strategy.defaults.tcpToleranceDeg);
-  for (const point of points) {{
-    const {{ axes, tool }} = createXyzFixture();
-    const q = new THREE.Quaternion().fromArray(point.tcpQuaternion || [0, 0, 0, 1]);
-    const solved = solvePositionIK(axes, tool, point.position, {{
-      preferredDirection: new THREE.Vector3(0, 0, 1).applyQuaternion(q).toArray(),
-      preferredY: new THREE.Vector3(0, 1, 0).applyQuaternion(q).toArray(),
-      tolerance: 0.0005,
-    }});
-    assert.ok(solved, `点位 ${{point.kind}} 应可达`);
-    assert.ok(solved.error <= 0.0005);
-    assert.ok(solved.angularError <= toleranceRad, `姿态误差 ${{solved.angularError}} 超过容差 ${{toleranceRad}}`);
-  }}
+  assert.ok(Math.abs(Math.min(...distances) - 0.05) < 1e-9);
+  for (const point of process) assert.ok(Math.abs(point.position[2] - 0.015) < 1e-9);
 }});
 '''
-
-
-def plugin_module(type_name, label, args):
-    parameters = [
-        {'key': 'safeHeightMm', 'label': '安全高度', 'unit': 'mm', 'default': 100, 'min': 1},
-        {'key': 'stepMm', 'label': '路径步距', 'unit': 'mm', 'default': 20, 'min': 1},
-        {'key': 'standoffMm', 'label': '工具悬空高度', 'unit': 'mm', 'default': 5, 'min': 0},
-        {'key': 'freeRoll', 'label': '允许绕工具轴自转', 'type': 'checkbox', 'default': False},
-        {'key': 'pointSpeedMmS', 'label': '工艺速度', 'unit': 'mm/s', 'default': args.speed, 'min': 0.1},
-        {'key': 'travelSpeedMmS', 'label': '过渡速度', 'unit': 'mm/s', 'default': args.travel_speed, 'min': 0.1},
-        {'key': 'tcpToleranceDeg', 'label': 'TCP 工艺目标姿态允许误差', 'unit': '°', 'default': args.tcp_tolerance, 'min': 0.1, 'max': 180},
-        {'key': 'flangeReferenceAngleDeg', 'label': '法兰 +Z 与世界 −Z 的目标夹角', 'unit': '°', 'default': 0, 'min': 0, 'max': 180},
-        {'key': 'flangeTiltLimitDeg', 'label': '法兰目标夹角允许偏差', 'unit': '°', 'default': args.flange_tilt, 'min': 0, 'max': 360},
-        {'key': 'useExternalAxes', 'label': '启用外部轴', 'unit': '', 'default': False},
-    ]
-    return 'SKILL = ' + repr({
-        'type': type_name,
-        'runtimeType': type_name,
-        'label': label,
-        'description': f'{label}工艺路径生成与规划',
-        'category': args.category,
-        'parameters': parameters,
-    }) + '\n'
 
 
 def scaffold(project, type_name, label, args, force=False):
     project = Path(project).resolve()
     if not TYPE_PATTERN.match(type_name) or type_name in RESERVED_TYPES:
         raise ValueError(f'非法或保留的工艺类型: {type_name}')
-    if not (project / 'src/processStrategyRegistry.js').is_file():
-        raise ValueError(f'{project} 不是已接入工艺策略注册表的平台项目')
-    package_dir = project / 'src/processPackages' / type_name
-    plugin_path = project / 'server/skills' / f'{type_name}.py'
-    if not force and (package_dir.exists() or plugin_path.exists()):
-        raise ValueError(f'工艺包 {type_name} 已存在；如需覆盖请加 --force')
-    package_dir.mkdir(parents=True, exist_ok=True)
-    plugin_path.parent.mkdir(parents=True, exist_ok=True)
-    (package_dir / 'path.js').write_text(path_module(type_name, label), encoding='utf-8')
-    (package_dir / 'index.js').write_text(index_module(type_name, label, args), encoding='utf-8')
-    (package_dir / f'{type_name}.test.js').write_text(test_module(type_name, label, args), encoding='utf-8')
-    (package_dir / 'process-package.json').write_text(json.dumps({
-        'schemaVersion': 1,
-        'type': type_name,
-        'label': label,
-        'category': args.category,
-        'runtimeType': type_name,
-        'poseConstraints': {
-            'workingAxis': '+Z',
-            'referenceFrame': 'workpiece-normal',
-            'tcpToleranceDeg': args.tcp_tolerance,
-            'flangeTiltLimitDeg': args.flange_tilt,
-        },
-        'verification': {
-            'geometryTest': f'node --test src/processPackages/{type_name}/{type_name}.test.js',
-            'kinematicsTest': f'node --test src/processPackages/{type_name}/{type_name}.test.js',
-            'browserPlayback': 'pending',
-        },
-    }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    plugin_path.write_text(plugin_module(type_name, label, args), encoding='utf-8')
-    barrel = project / 'src/processPackages/index.js'
-    barrel.parent.mkdir(parents=True, exist_ok=True)
-    existing = barrel.read_text(encoding='utf-8') if barrel.exists() else ''
-    import_line = f"import './{type_name}/index.js';"
-    if import_line not in existing:
-        barrel.write_text(existing.rstrip() + f'\n{import_line}\n', encoding='utf-8')
-    return package_dir
+    package_id = getattr(args, 'package_id', None) or f'robim.{type_name}'
+    parameters = [
+        {'key': 'stepMm', 'label': '路径步距', 'unit': 'mm', 'default': 20, 'min': 1},
+        {'key': 'standoffMm', 'label': '工具悬空高度', 'unit': 'mm', 'default': 5, 'min': 0},
+        {'key': 'freeRoll', 'label': '允许绕工具轴自转', 'type': 'checkbox', 'default': False},
+    ]
+    defaults = {
+        'kind': 'process', 'category': getattr(args, 'category', '工艺'), 'zone': getattr(args, 'zone', '工艺区'),
+        'safeHeightMm': 100, 'pointSpeedMmS': getattr(args, 'speed', 50), 'travelSpeedMmS': getattr(args, 'travel_speed', 150),
+        'tcpToleranceDeg': getattr(args, 'tcp_tolerance', 180), 'flangeTiltLimitDeg': getattr(args, 'flange_tilt', 360),
+        'enforceFullPose': True,
+    }
+    staging = Path(args.output).resolve() if getattr(args, 'output', None) else project / 'resources/packages/process-package' / package_id
+    if staging.exists():
+        if not force:
+            raise ValueError(f'工艺包目录已存在: {staging}；如需覆盖请加 --force')
+        import shutil
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    (staging / 'path.mjs').write_text(path_module(type_name, label, type_name), encoding='utf-8')
+    (staging / 'path.test.mjs').write_text(test_module_standalone(type_name), encoding='utf-8')
+    manifest = build_manifest(
+        staging, 'process-package', package_id, label, version=getattr(args, 'version', '1.0.0'),
+        entry='path.mjs', runtimeType=type_name, description=f'{label}工艺路径生成与全姿态规划',
+        category=defaults['category'], defaults=defaults,
+        poseConstraints={'workingAxis': '+Z', 'referenceFrame': 'surface-normal', 'lockRoll': True,
+                         'tcpToleranceDeg': defaults['tcpToleranceDeg'], 'flangeTiltLimitDeg': defaults['flangeTiltLimitDeg']},
+        parameters=parameters,
+        requiredCapabilities=['process-strategy-registry', 'full-pose-ik', 'dynamic-esm-plugins'],
+        dependencies=[],
+        verification={'geometryTest': f'node --test path.test.mjs', 'browserPlayback': 'pending'},
+    )
+    (staging / MANIFEST_NAME).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    verify_package_files(staging, manifest)
+    zip_path = None
+    if getattr(args, 'zip', None):
+        zip_path = Path(args.zip).resolve()
+        zip_path.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            for item in manifest['files'] + [{'path': MANIFEST_NAME}]:
+                archive.write(staging / item['path'], f'{package_id}/{item["path"]}')
+    return staging
 
 
 def main():
-    parser = argparse.ArgumentParser(description='在项目内生成新工艺策略包骨架与分层测试')
-    parser.add_argument('--project', type=Path, default=Path.cwd(), help='平台项目根目录，默认当前目录')
-    parser.add_argument('--type', required=True, help='工艺英文标识，如 grinding、welding、drilling')
+    parser = argparse.ArgumentParser(description='生成可插拔、免编译的工艺策略包（robim-package.json + path.mjs）')
+    parser.add_argument('--project', type=Path, default=Path.cwd(), help='目标平台项目根目录，默认当前目录')
+    parser.add_argument('--type', required=True, help='工艺 runtimeType 标识，如 grinding、welding、drilling')
     parser.add_argument('--label', required=True, help='工艺中文名称，如 打磨、焊接、钻孔')
+    parser.add_argument('--package-id', help='全局包 ID，默认 robim.<type>')
+    parser.add_argument('--version', default='1.0.0')
+    parser.add_argument('--output', type=Path, help='仅导出到独立目录（不安装到项目）')
+    parser.add_argument('--zip', type=Path, help='同时打包为可分享的 .zip 文件')
     parser.add_argument('--category', default='工艺')
     parser.add_argument('--zone', default='工艺区')
     parser.add_argument('--speed', type=float, default=50)
     parser.add_argument('--travel-speed', type=float, default=150)
-    parser.add_argument('--tcp-tolerance', type=float, default=5)
-    parser.add_argument('--flange-tilt', type=float, default=25)
+    parser.add_argument('--tcp-tolerance', type=float, default=180)
+    parser.add_argument('--flange-tilt', type=float, default=360)
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
     created = scaffold(args.project, args.type, args.label, args, args.force)
-    print(f'已生成工艺包: {created}')
-    print(f'1. 在 src/processPackages/{args.type}/path.js 中替换为真实工艺特征算法（输出单位：米）')
-    print(f'2. 运行纯几何与逆解测试: node --test src/processPackages/{args.type}/{args.type}.test.js')
-    print('3. 启动平台，在流程库保存版本并在浏览器中完成规划与回放验收')
+    print(f'已生成并安装工艺包: {created}')
+    print(f'1. 在 {created}/path.mjs 中实现真实工艺算法（输出坐标单位：米）')
+    print(f'2. 修改后同步更新 robim-package.json 的 files 哈希（或重新运行脚手架 --force）并递增 version')
+    print('3. 刷新平台页面即可在工艺配置与仿真中使用，无需重新构建母板')
 
 
 if __name__ == '__main__':

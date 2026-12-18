@@ -23,7 +23,8 @@ def snapshot(source, skill=SKILL_ROOT):
         for path, name in source_files(source):
             archive.write(path, name)
             sources[name] = digest(path)
-        for name in ('setup_platform.py', 'platform_bundle.py', 'new_process_package.py'):
+        for name in ('setup_platform.py', 'platform_bundle.py', 'new_process_package.py', 'package_contract.py',
+                     'install_package.py', 'test_parts.py', 'export_test_parts.py'):
             archive.write(skill / 'scripts' / name, f'tools/{name}')
         archive.write(skill / 'assets/python-requirements.lock', 'tools/python-requirements.lock')
     with open_zip(target / 'resource-library.zip.tmp') as archive:

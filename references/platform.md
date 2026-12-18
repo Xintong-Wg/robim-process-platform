@@ -34,12 +34,12 @@
 
 若只是已有能力的配置封装，在 `server/skills/<name>.py` 中声明 `SKILL` 字典：独立 `type`、`label`、`description`、已有 `runtimeType` 和 `parameters`。参数项使用当前组件表单支持的数值、文本、checkbox、select、XYZ 向量；启动后通过 API 检查组件可见。
 
-新的工艺类型（如打磨、焊接、钻孔、涂胶）使用**工艺策略注册表**接入，不要修改核心规划器的类型分支：
+新的工艺类型（如打磨、焊接、钻孔、涂胶）使用**可插拔工艺包**接入，不要修改母板源码或核心规划器分支：
 
-1. 运行 `python tools/new_process_package.py --type <type> --label <label>` 生成工艺包骨架与 `server/skills/<type>.py`；
-2. 在 `src/processPackages/<type>/path.js` 实现纯路径生成，在 `index.js` 通过 `registerProcessStrategy` 声明默认速度、区域、`enforceFullPose` 与位姿约束；
-3. 规划器与流程下发通过 `getProcessStrategy(runtimeType)` 自动识别已注册策略，并持久化 `parameters` / `parameterKeys` 中声明的自定义参数；
-4. 按 [工艺策略包契约与开发闭环](process-package.md) 完成纯几何、逆解和浏览器回放三层验证。
+1. 运行 `python tools/new_process_package.py --type <type> --label <label>`，在项目 `resources/packages/process-package/<id>/` 生成 `robim-package.json`、`path.mjs` 和 `path.test.mjs`；
+2. 在 `path.mjs` 中导出 `register({ registerProcessStrategy, THREE })`，声明默认速度、区域、`enforceFullPose`、参数表单与纯路径生成函数（坐标单位为米）；
+3. 平台启动时 `src/pluginLoader.js` 通过 `/api/packages` 动态加载已安装包（`server/packages.py` 负责契约版本、能力集与 SHA256 校验），无需重新构建母板；
+4. 按 [工艺策略包契约与开发闭环](process-package.md) 和 [资源与工艺包契约](package-contract.md) 完成三层验证与版本管理。
 
 只有改变工件搬运拓扑、调度状态机或报告结构时，才需要修改 `processSimulation.js` / `workflowMapping.js` 的核心逻辑。
 
@@ -53,7 +53,7 @@
 
 ## 运行和检查
 
-`python tools/setup_platform.py` 使用 `tools/python-requirements.lock` 准备依赖与生产构建（Python 3.13+）；`node tools/launch_platform.mjs` 启动生产服务，`PORT` 改 API 端口。启动器设置 `SCENE_SKIP_SEED=1`，防止尝试导入原开发机器的设备目录；`SCENE_LIBRARY_PATH` 指向本项目 `resources`。
+`启动平台.cmd`、`start-services.bat` 和 `node tools/launch_platform.mjs` 使用同一生产启动入口。启动时检查 Python 依赖，必要时使用 `tools/python-requirements.lock` 准备项目 `.venv`（Python 3.13+）。缺少前端构建时自动补齐，API 就绪后打开 `http://localhost:4174`。可用 `PORT` 修改端口，使用 `--no-open` 以纯命令行启动。启动器预设 `SCENE_SKIP_SEED=1`，并将 `SCENE_LIBRARY_PATH` 默认为本项目 `resources`。
 
 开发用 `npm run dev`，先设置上述资源目录和跳过种子导入环境变量；`PORT` / `VITE_PORT` 分别控制后端与 Vite。测试用 `npm test` 与 `.venv` Python 的 `-m unittest discover -s server -p test_*.py`。完整 Node 测试中有两项依赖 `rgv-2-axis` 和 `parametric-gantry-rail` 设备；在验收副本按需导入后再运行。流程库端到端测试为 `node scripts/check-workflow-library.mjs`，使用临时资源库。
 

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "productLine": "welding",
+  "productLineLabel": "焊接线",
+  "checkedAt": "2026-12-17",
+  "status": "skeleton-only",
+  "note": "骨架待填。核心竞品：柏楚、中集飞秒、道尔芬、Delfoi、OCTOPUZ、irotech、kranendonk；小组立双机焊接场景已有多轮对标资料（出处待归档到本文件）。调研时按 bevel-cutting.json 同款字段结构补全。",
+  "competitors": []
+}

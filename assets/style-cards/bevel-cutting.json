@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-17",
+  "granularity": "工艺类别 × 典型形态",
+  "usage": "第 1 轮沟通：给用户 2~4 张样式卡认选。案例图一律来自官方/媒体公开页面并记来源；本地图片归档到 assets/style-cards/images/ 待办。行业水位引用 competitors/*.json 的 benchmark 数据，不是设计依据。",
+  "styleCards": [
+    {
+      "id": "bevel-plasma-robot-flat-part",
+      "category": "等离子坡口切割",
+      "form": "机器人工作站 × 平板零件二次坡口（中小件）",
+      "label": "机械臂 + 料台 + 视觉寻位：已下料零件的 V/Y/X/K 二次坡口",
+      "summary": "已形状切割好的零件任意摆放在料台上，视觉扫描识别实际位置与形变偏差，机器人持等离子割炬二次切割坡口。免工装、批量 1 起经济。",
+      "caseImages": [
+        {"pageUrl": "https://www.erl-cutting.com/en/products/robot-cutting-system-biber", "caption": "ERL BIBER 系统构成图：割炬/机器人/Intelliplace 相机/分隔墙/操控台/过滤/围栏", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "http://www.xirobot.com/products_detail/2.html", "caption": "行健智能坡口切割机器人工作站", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://www.lmgq-xg.com/ParentList-190886.html", "caption": "林克曼 LM-MOBOT 板材二次坡口（料台任意摆放）", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "http://minyuetech.com/", "caption": "敏越 SmartCut 02 免示教坡口切割工作站", "type": "official", "checkedAt": "2026-12-17"}
+      ],
+      "workflow": ["零件任意摆放至料台（免工装夹具）", "相机/激光扫描识别零件位姿与形变（ERL intelliplace 检测台面占用与尺寸偏差并修正；行健 AI+复合视觉核对零件类型）", "离线编程或图纸导入生成坡口轨迹（ERL BIBER 自研软件；熵智/敏越免示教导入图纸自动生成）", "机器人等离子二次切割（单边最多四种坡口，单双面、带/不带钝边）", "需要时翻面切背面（ERL 专用坡口切割台支持上下两面加工）"],
+      "typicalScenario": {"industries": ["船舶小零件/小组立", "工程机械", "建筑钢结构", "煤矿机械"], "batch": "批量 1 起（ERL 口径）到小批量多品种", "material": "碳钢/高强钢为主，等离子适用中薄板", "cellForm": "单机器人 + 料台（分隔双工位）+ 地轨可选"},
+      "industryWaterLevel": {"accuracy": "留根/钝边 ±1mm 级（熵智、迈誓坦口径，benchmark）", "visionRoutes": ["线激光扫描（ERL/敏越 SmartEye）", "结构光 3D 相机（熵智/行健）", "双目+线激光混合（敏越全栈）"], "benchmarkRefs": ["competitors/erl-automation", "competitors/xingjian-robot", "competitors/minyue-tech", "competitors/shangzhi-tech", "competitors/linkman"]},
+      "toolHeadRefs": ["tool-heads/kjellberg-percut450m", "tool-heads/hypertherm-xpr300-torch"],
+      "boundaries": ["超大件/整板拼板不适用（选龙门样式）", "超厚板（等离子经济厚度以上）考虑火焰/龙门", "零件需已完成外形下料，本样式只管二次坡口"],
+      "references": ["https://www.erl-cutting.com/en/products/robot-cutting-system-biber", "http://www.xirobot.com/products_detail/2.html", "https://m.imrobotic.com/integrator/11202/newsDetail/30467", "http://m.gongkong.com/News/detail?id=417222"]
+    },
+    {
+      "id": "bevel-plasma-gantry-large-plate",
+      "category": "等离子坡口切割",
+      "form": "龙门五轴 × 大件拼板坡口",
+      "label": "龙门 + 专用坡口割炬头：船厂拼板线大件 Y/V 坡口一次成型",
+      "summary": "大板整板在龙门切割台上，五轴坡口割炬头（防碰撞+自动校枪+弧压高度控制）一次切出大件 Y 坡口，留根精度 ±1mm 级，免二次修整。",
+      "caseImages": [
+        {"pageUrl": "https://wap.eworldship.com/index.php/eworldship/news/article?id=220351", "caption": "华恒平面坡口切割机+海宝精细等离子船厂案例现场", "type": "media", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://www.imarine.cn/187010.html", "caption": "海宝新一代等离子龙门坡口：Y 坡口一次成型案例", "type": "media", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://microstep.com/en/Media/News/german-naval-yards-kiel-shipyard", "caption": "MicroStep MG 系列双龙门 52.5×3.5m 船厂等离子系统（德国海军造船厂）", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://cn.honeybeecutting.com/products/5-axis-cnc-gantry-bevel-plasma-cuttng-system-xpr300-hypertherm", "caption": "海宝 XPR300 五轴数控龙门坡口系统 3000×16000", "type": "datasheet", "checkedAt": "2026-12-17"}
+      ],
+      "workflow": ["整板上切割台（分区/抽风除尘）", "激光寻位扫描板材轮廓与 Z 向高度，自动校正（华恒方案）", "直切 + 坡口组合排刀（多刀坡口）", "坡口割炬头切割：防碰撞初始定位→自动校枪补偿机械误差→弧压高度控制→工艺补偿", "大件 Y 坡口一次成型，免二次修整"],
+      "typicalScenario": {"industries": ["船厂拼板线/大部件加工", "重钢构桥梁", "压力容器"], "plateSize": "3000×10000（行健 PKG-5000）到 3000×16000（XPR300 龙门方案），MicroStep 案例至 52.5×3.5m 双龙门", "accuracy": "大件 Y 坡口留根 ±1mm（迈誓坦+海宝 2026-04 口径，benchmark）"},
+      "industryWaterLevel": {"accuracy": "±1mm 留根", "standardFeatures": ["割炬防碰撞", "自动校枪（撞枪后重校准）", "弧压采样高度控制", "自适应坡口工艺补偿", "等离子专用轻量化坡口头"], "heatSources": ["海宝 XPR300/新一代精细等离子", "凯尔贝 HiFocus 系列", "ESAB m3 Plasma + PT-36R"], "benchmarkRefs": ["competitors/kunshan-huaheng", "competitors/maishitan", "competitors/xingjian-robot"]},
+      "toolHeadRefs": ["tool-heads/hypertherm-xpr300-torch", "tool-heads/esab-pt36r", "tool-heads/kjellberg-percut450m"],
+      "boundaries": ["需要大场地与地基；柔性换产能力弱于机械臂工作站", "中小件用本样式不经济（上料节拍主导）", "激光坡口竞品在 >12mm 挂渣与速度上弱于等离子（海宝口径，benchmark）"],
+      "references": ["https://finance.ifeng.com/c/8s1qJG3ZnCb", "https://www.imarine.cn/187010.html", "https://microstep.com/en/Media/News/german-naval-yards-kiel-shipyard", "https://www.csscbidding.com/jyxx/003001/003001003/20241119/41cc75bb-41d1-4d09-9db8-17c0b51af89e.html"]
+    },
+    {
+      "id": "bevel-thermal-robot-profile",
+      "category": "机器人热切割",
+      "form": "机械臂 × 型钢/型材切割",
+      "label": "机器人热切割（等离子/火焰/打标一体）：H 钢/槽钢/工字钢/角钢下料与端头坡口",
+      "summary": "六轴机器人持等离子/火焰割炬，对型材四面加工：截断、端头坡口、开孔、划线打标，一机替代多台专用机床；扫描系统测量材料偏差并自适应修正切割路径。",
+      "caseImages": [
+        {"pageUrl": "https://www.peddinghaus.com/machines/22", "caption": "Peddinghaus PeddiBot-1200 机器人型材热切割机（Kjellberg HiFocus 440i）", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://www.jc35.com/st227575/video_3045.html", "caption": "林克曼 LM-HXG 型钢机器人切割线视频", "type": "datasheet", "checkedAt": "2026-12-17"}
+      ],
+      "workflow": ["型材上料至辊道/夹持", "扫描系统测量实际外形偏差", "离线排料生成切割程序（截断/坡口/孔/打标组合）", "机器人四面加工（等离子或火焰）", "下料分拣"],
+      "typicalScenario": {"industries": ["钢结构加工", "海工", "桥梁铁塔", "工程机械"], "profileRange": "PeddiBot-1200：最大 48in×16.5in（约 1219×419mm），最长 26,455 lbs；林克曼 LM-HXG 覆盖 H 钢/槽钢/工字钢/角钢", "bevel": "坡口角最大 45°（PeddiBot 口径）", "heatSource": "凯尔贝 HiFocus 440i / 火焰"},
+      "industryWaterLevel": {"accuracy": "扫描自适应修正，无需探针寻位（PeddiBot 官方口径）", "throughputNote": "一机替代多台单用途机床（PT-36 同类口径）", "benchmarkRefs": ["competitors/linkman"]},
+      "toolHeadRefs": ["tool-heads/kjellberg-percut450m", "tool-heads/esab-pt36r"],
+      "boundaries": ["本卡同时是型钢产品线的沟通入口；与坡切线的差异在来料是型材而非平板零件", "超大截面/超重件需校核机器人负载与夹持"],
+      "references": ["https://www.peddinghaus.com/machines/22", "https://pioneermachinesales.com/equipment/7778833-peddinghaus-peddibot-1200-plasma-cutters", "http://linkman.com.cn/page155?article_id=102"]
+    }
+  ]
+}

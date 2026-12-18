@@ -1,6 +1,8 @@
 import argparse
 import math
 import re
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -8,9 +10,39 @@ from platform_bundle import (local_path, read_json, referenced_assets, selected_
                              timestamp, write_json)
 
 
+def validate_workflow_delivery(project, scenes, errors):
+    configured = [scene for scene in scenes if scene.get('process', {}).get('operations')]
+    if not configured:
+        return
+    sys.path.insert(0, str(project))
+    try:
+        from fastapi import HTTPException
+        from server.packages import process_package_skills
+        from server.resource_install import validate_scene_workflows
+        from server.workflows import skills
+    except ImportError as error:
+        errors.append(f'平台缺少工艺包流程验收入口或依赖: {error}')
+        return
+    finally:
+        sys.path.pop(0)
+    resources = project / 'resources'
+    available = skills(project / 'server/skills', extra=process_package_skills(resources / 'packages'))
+    for scene in configured:
+        try:
+            validate_scene_workflows(scene, resources, available)
+        except (ValueError, KeyError, TypeError, HTTPException) as error:
+            errors.append(f'{scene["name"]}: 工艺配置交付失败 {error}')
+
+
 MOVABLE_ASSET_PATTERN = re.compile(r'(机器人|机械臂|机械手|地轨|龙门|桁架|导轨|外部轴|滑台|转台|变位机|翻转|翻料|输送|辊道|伺服|rgv|robot|manipulator|gantry|rail)', re.I)
 ROBOT_ARM_PATTERN = re.compile(r'(机器人|机械臂|机械手|robot|manipulator)', re.I)
 ROBOT_VENDOR_PATTERN = re.compile(r'(ABB|KUKA|FANUC|YASKAWA|安川|川崎|KAWASAKI|ESTUN|埃斯顿|EFORT|埃夫特)', re.I)
+
+
+def is_fixed_support(asset):
+    return (asset.get('metadata', {}).get('role') == 'fixed-support'
+            and not asset.get('joints')
+            and bool(re.search(r'底座|支座|基座|固定支撑|pedestal|base plate', asset.get('name', ''), re.I)))
 
 
 def has_explicit_robot_identity(asset):
@@ -91,7 +123,10 @@ def validate_urdf(path, errors):
             if name.startswith('package://'):
                 name = name[len('package://'):].split('/', 1)[-1]
             if name and not local_path(path.parent, name).is_file():
-                errors.append(f'{path.name}: mesh 不存在 {name}')
+                # Match scene.js: imported packages may flatten mesh directories.
+                matches = list(path.parent.rglob(Path(name).name))
+                if len(matches) != 1 or not matches[0].is_file():
+                    errors.append(f'{path.name}: mesh 不存在或不唯一 {name}')
     except (ET.ParseError, ValueError) as error:
         errors.append(f'{path.name}: URDF 解析失败 {error}')
 
@@ -100,6 +135,7 @@ def validate_project(project, scene_ids=None, allow_empty=False):
     project = Path(project).resolve()
     errors, warnings = [], []
     scenes = selected_scenes(project, scene_ids)
+    validate_workflow_delivery(project, scenes, errors)
     assets = read_json(project / 'resources/assets.json', [])
     catalogue = {asset['id']: asset for asset in assets}
     if len(catalogue) != len(assets):
@@ -110,7 +146,7 @@ def validate_project(project, scene_ids=None, allow_empty=False):
     for asset_id in referenced_assets(scenes):
         asset = catalogue.get(asset_id, {})
         directory = local_path(project / 'resources/assets', asset_id)
-        if not asset.get('urdf') and not asset.get('kind') and MOVABLE_ASSET_PATTERN.search(asset.get('name', '')):
+        if not asset.get('urdf') and not asset.get('kind') and not is_fixed_support(asset) and MOVABLE_ASSET_PATTERN.search(asset.get('name', '')):
             errors.append(f'设备 {asset_id}（{asset.get("name")}）是可动结构，必须以 URDF 或参数化轴关系资源导入，不能作为静态网格')
         for name in asset.get('files', []):
             if not local_path(directory, name).is_file():
@@ -167,6 +203,23 @@ def validate_project(project, scene_ids=None, allow_empty=False):
     if not (confirmed and defined and tcp_defined):
         (warnings if allow_empty else errors).append('工艺定义、验收标准或 TCP 朝向尚未确认，不能作为完成方案交付')
     asset_modeling = requirements.get('assetModeling') or {}
+    needs_assembly = bool(asset_modeling.get('sceneAssembly') or asset_modeling.get('toolExtractions')) or any(
+        catalogue.get(identity, {}).get('kind') or
+        sum(joint.get('type') == 'revolute' for joint in catalogue.get(identity, {}).get('joints', [])) >= 6
+        for identity in referenced_assets(scenes))
+    if needs_assembly and not allow_empty:
+        if not asset_modeling.get('sceneAssembly'):
+            errors.append('缺少 assetModeling.sceneAssembly：必须校验工具法兰配合、共面落地支撑和外部轴数量/轴值')
+        else:
+            command = ['node', str(Path(__file__).with_name('audit_scene_assembly.mjs')), '--project', str(project)]
+            for scene in scenes:
+                command.extend(['--scene-id', scene['id']])
+            try:
+                result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', timeout=60)
+                if result.returncode:
+                    errors.append('场景装配检查失败: ' + (result.stdout + result.stderr)[-1800:])
+            except (OSError, subprocess.TimeoutExpired) as error:
+                errors.append(f'无法运行场景装配检查，请先安装项目 Node 依赖: {error}')
     robot_selections = asset_modeling.get('robotSelections', [])
     selected_robot_ids = {item.get('assetId') for item in robot_selections
                           if item.get('status') == 'confirmed' and item.get('manufacturer') and item.get('model')}

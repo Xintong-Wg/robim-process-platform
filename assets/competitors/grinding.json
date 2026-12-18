@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "productLine": "grinding",
+  "productLineLabel": "打磨线",
+  "checkedAt": "2026-12-17",
+  "status": "initial-survey",
+  "competitors": [
+    {
+      "id": "shangrui-xirui",
+      "name": "广东熙瑞科技（熙瑞）",
+      "origin": "国内",
+      "products": ["高精度机器人打磨工作站/生产线（具体型号官网待补）"],
+      "positioning": "高精度机器人打磨专家；高端铸锻件、船舶舰艇、轨交、风电、新能源汽车多领域首台套；船舶小零件打磨工作站已进外高桥造船",
+      "strengths": ["高精度打磨核心技术", "船舶行业标杆客户（上海外高桥造船中标记录 2025-08）"],
+      "weaknesses": ["公开产品资料少，型号/参数官网待补"],
+      "techAssessment": "用户指定参考对象；打磨四大核心技术（力控/视觉/工艺/刀具）口径来自学会介绍，需官网或样本复核",
+      "sources": [
+        {"url": "https://csscbidding.com/jyxx/003001/003001004/20250825/5a186f89-8939-4634-9bdc-bb09d21cbcbb.html", "type": "official", "checkedAt": "2026-12-17", "note": "外高桥造船数字化零件打磨机器人工作站（小零件）结果公告：广东熙瑞中标"},
+        {"url": "http://www.gdjdxh.com/info_detail.php?InfoId=6648", "type": "media", "checkedAt": "2026-12-17", "note": "广东省机电学会新会员介绍：熙瑞科技四大核心技术"}
+      ],
+      "credibility": "official+media",
+      "images": []
+    },
+    {
+      "id": "shibit",
+      "name": "视比特（SpeedBot）",
+      "origin": "国内",
+      "products": ["免示教柔性打磨系统"],
+      "positioning": "船舶海工免示教打磨；内置自由边规则库自动识别打磨轮廓，图纸导入生成路径",
+      "strengths": ["免示教、自由边规则库"],
+      "weaknesses": [],
+      "techAssessment": "自由边打磨免示教路线的直接竞品/对标",
+      "sources": [
+        {"url": "https://www.robotsj.cn/chanyelian/2634.html", "type": "media", "checkedAt": "2026-12-17", "note": "机器人世界：视比特船舶海工打磨报道"}
+      ],
+      "credibility": "media",
+      "images": []
+    }
+  ]
+}

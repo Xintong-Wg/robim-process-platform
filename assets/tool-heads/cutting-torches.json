@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "line": "cutting",
+  "checkedAt": "2026-12-17",
+  "rule": "工具头必须有专业来源（厂家产品页/手册/数据手册）；允许简化建模但必须记录简化自哪张图、省略了什么；禁止无图自建。",
+  "toolHeads": [
+    {
+      "id": "kjellberg-percut450m",
+      "manufacturer": "Kjellberg Finsterwalde（凯尔贝，德国）",
+      "model": "PerCut 450M（配 HiFocus 440i neo 电源）",
+      "role": "高精度等离子机用割炬，机器人坡口切割（ERL BIBER 系统热源同生态位）",
+      "keySpecs": {
+        "currentRange": "5-440A 单割头覆盖，440A 100% 占载率",
+        "gripDiameterMm": 50.8,
+        "sizeNote": "比同性能级割炬约小 15%（细柄利于机器人腕部空间与坡口姿态）",
+        "bevel": "可配坡口切割附件（bevel cutting attachment，手用/机用）",
+        "cuttingRangeWith440i": "0.5-120 mm（HiFocus 440i neo 整机切割范围）"
+      },
+      "mountingInterface": "待查：机器人安装法兰/夹持直径需从 PerCut 450M 安装手册或 ERL BIBER 集成图确认，不得假设 ISO 9409-1 规格",
+      "tcpDefinition": {
+        "tip": "割炬喷嘴出口端面中心",
+        "workAxis": "割炬轴向，切割方向沿轴向指向工件（TCP +Z 建议沿割炬轴线向下，待与用户确认正反向）",
+        "status": "candidate-待安装图确认"
+      },
+      "weightAndCog": "待查：需 PerCut 450M 数据手册或厂家称重信息，负载校核前不得假设",
+      "professionalSources": [
+        {"url": "https://www.kjellberg.de/hifocus-neo-en.html", "type": "official", "checkedAt": "2026-12-17", "note": "HiFocus neo 系列官方页（HiFocus 技术、切割范围口径）"},
+        {"url": "https://www.directindustry-china.cn/prod/kjellberg-finsterwalde/product-23303-1037275.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "HiFocus 440i neo 中文产品页：0.5-120mm、轮廓切割标配"},
+        {"url": "http://www.idacontrol.com/product.php?pid=47", "type": "datasheet", "checkedAt": "2026-12-17", "note": "PerCut 450M 参数：5-440A 单头、柄径 50.8mm、440A 100% 占载"},
+        {"url": "https://cnc-machine.com/docs/160909100939-d4dh8ssjg.pdf", "type": "datasheet", "checkedAt": "2026-12-17", "note": "PerCut 440/450 与 200/210 系列割炬资料（含坡口附件说明）"}
+      ],
+      "modelingStatement": "建模简化声明：未取得 PerCut 450M 二维尺寸图前，仅可按柄径 50.8mm 与总长比例建占位模型，标注 candidate；取得厂家安装图后按图重建并替换。省略项（电缆/冷却管走线）必须列出。",
+      "verification": "pending"
+    },
+    {
+      "id": "hypertherm-xpr300-torch",
+      "manufacturer": "Hypertherm（海宝，美国）",
+      "model": "XPR300 精细等离子 + 专用坡口割炬（国内行健/华恒/迈誓坦生态主流热源）",
+      "role": "精细等离子坡口切割；国内坡切集成商（行健、华恒、迈誓坦、大界）主流绑定热源",
+      "keySpecs": {
+        "system": "XPR300 系统",
+        "bevelHeadNote": "海宝针对坡口工艺优化设计的轻量化坡口割炬：合理重心分配、维护难度降低（2025-05 行业案例报道口径）",
+        "cutCharts": "材料厚度/割高/速度/穿孔参数查官方 cut chart（见 engineering-sources.json hypertherm-cut-charts）"
+      },
+      "mountingInterface": "待查：XPR300 机器人安装割炬尺寸需官方手册；海宝中文官网'等离子切割应用'页可查系统方案",
+      "tcpDefinition": {
+        "tip": "割炬喷嘴出口端面中心",
+        "workAxis": "沿割炬轴线指向工件",
+        "status": "candidate-待手册确认"
+      },
+      "weightAndCog": "待查",
+      "professionalSources": [
+        {"url": "https://www.hypertherm.com/zh/solutions/plasma-application-versatility/", "type": "official", "checkedAt": "2026-12-17", "note": "海宝中文官网应用方案页（坡口铣削、气刨等）"},
+        {"url": "https://xnet.hypertherm.com/docs/en/Powermax125_retrofit_torch_OM/bzv0315406918125.html", "type": "official", "checkedAt": "2026-12-11", "note": "Powermax125 cut chart 使用说明（Skill 已有来源，参数结构示范）"},
+        {"url": "https://www.imarine.cn/187010.html", "type": "media", "checkedAt": "2026-12-17", "note": "2025-05 海宝等离子龙门坡口案例：轻量化坡口割炬、防碰撞、自动校枪、弧压高度控制"}
+      ],
+      "modelingStatement": "建模简化声明：XPR300 割炬精确外形待海宝手册；现阶段只能按轻量化坡口割炬公开图建比例占位，必须标注 candidate 与省略项。",
+      "verification": "pending"
+    },
+    {
+      "id": "esab-pt36r",
+      "manufacturer": "ESAB（伊萨）",
+      "model": "PT-36 / PT-36R（m3 Plasma 系统机用割炬）",
+      "role": "重载机用等离子割炬；PT-36R 为专用机械坡口割炬（龙门/数控坡口主流）",
+      "keySpecs": {
+        "system": "m3 Plasma",
+        "current": "至 450A 级（450A 喷嘴 3.6mm 孔径）",
+        "bevel": "坡口切割 0° 至 ±45°（esab.ru 口径），不重换耗材即可切坡口/精切/打标",
+        "torchOptions": "PT-36R 机械坡口割炬 14ft（4.3m）线缆组件，面向龙门与自动切割台"
+      },
+      "mountingInterface": "待查：PT-36 技术规格见 ESAB 官方数据手册（ManualsLib 收录 43 页 Instruction Manual 与 Data Manual）",
+      "tcpDefinition": {
+        "tip": "割炬喷嘴出口端面中心",
+        "workAxis": "沿割炬轴线指向工件；坡口姿态 = 轴线相对工件法向偏摆切割角",
+        "status": "candidate-待手册确认"
+      },
+      "weightAndCog": "待查（Data Manual 有技术规格章节）",
+      "professionalSources": [
+        {"url": "https://www.manualslib.com/manual/1746349/Esab-Pt-36.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "PT-36 Data Manual（官方手册第三方收录：含 cut data、耗材件号）"},
+        {"url": "https://www.manualslib.com/products/Esab-Pt-36-10551905.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "PT-36 Instruction Manual 43 页（技术规格/气体规格/安装章节）"},
+        {"url": "https://www.esab.ru", "type": "official", "checkedAt": "2026-12-17", "note": "m3 Plasma 割炬 0-±45° 坡口口径出处（经 Linguee 检索确认 esab.ru 页面存在，正式引用前需直连核对）"},
+        {"url": "https://josefgases.com/shop/plasma-accessories/plasma-consumables/pt-36r-bevel-144-3m/", "type": "datasheet", "checkedAt": "2026-12-17", "note": "PT-36R 机械坡口割炬 14ft 组件（SKU 0558006814）"}
+      ],
+      "modelingStatement": "建模简化声明：可按 Instruction Manual 外形图重建主体；坡口附件（R 型）与电缆组件单独建模并标注；未取得尺寸图前不建 TCP 细节。",
+      "verification": "pending"
+    }
+  ]
+}

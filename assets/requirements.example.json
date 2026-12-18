@@ -2,9 +2,14 @@
   "projectName": "填写客户项目名称",
   "objective": "填写待验证的工艺目标",
   "inputs": [],
-  "processDefinition": {"name": "", "steps": [], "parameters": {}, "constraints": [], "acceptance": []},
+  "competitors": [],
+  "sceneOverviews": {},
+  "processDefinition": {
+    "name": "", "steps": [], "parameters": {}, "constraints": [], "acceptance": [],
+    "controlNote": "", "ranges": [], "parameterLibrary": [], "usage": ""
+  },
   "tcpDefinition": {"link": "", "positionMm": null, "mountRotationDeg": null, "workingAxis": "", "referenceFrame": "", "targetOrientation": "", "freeRotation": "", "toleranceDeg": null, "flangeConstraints": ""},
-  "assetModeling": {"movableAssets": [], "robotSelections": [], "toolExtractions": []},
+  "assetModeling": {"movableAssets": [], "robotSelections": [], "toolExtractions": [], "sceneAssembly": []},
   "confirmation": {"status": "pending", "evidence": [], "missing": ["工艺定义", "TCP 朝向", "可动资产建模", "机器人选型", "末端工具截取"]},
   "assumptions": [],
   "unresolved": []

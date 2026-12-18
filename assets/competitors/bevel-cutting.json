@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "productLine": "bevel-cutting",
+  "productLineLabel": "坡口切割（坡切）",
+  "checkedAt": "2026-12-17",
+  "credibilityLevels": {
+    "official": "官网/官方手册，可进方案对标章节正式引用",
+    "datasheet": "展会资料/第三方测评/行业报道，可进样式卡行业水位",
+    "media": "公众号/视频/行业媒体，仅作背景参考，正式输出前需复核"
+  },
+  "competitors": [
+    {
+      "id": "erl-automation",
+      "name": "ERL Automation GmbH（德国）",
+      "origin": "外资（欧洲）",
+      "products": ["ecoBIBER", "profiBIBER", "autoBIBER", "BIBER.3000"],
+      "positioning": "欧洲高端船舶坡口市场；机器人坡口切割系统软硬件成熟，火焰/等离子可同机互换，坡切工艺覆盖全面",
+      "robot": {"brand": "KUKA", "model": "KR60-L30（用户提供；2026 报道 BIBER 已搭载 KUKA Iontec 新机型的迹象）", "reachMm": 2400, "payloadKg": 30},
+      "heatSource": "凯尔贝 Kjellberg（用户提供 HiFocus 440i neo，待与厂家核对）",
+      "railMaxMm": 13000,
+      "vision": "自研 Intelliplace 线激光扫描（用户提供，官网未直接检索到该名称，需复核）",
+      "strengths": ["系统软硬件成熟", "火焰/等离子双工艺一机覆盖", "欧洲船舶客户案例多"],
+      "weaknesses": ["价格与服务网络在国内项目受限"],
+      "techAssessment": "机械臂 + 地轨路线，对标高端；BIBER 系列按工件尺寸分档（ecoBIBER 入门固定基座式）",
+      "sources": [
+        {"url": "https://www.erl-cutting.com/en/products/robot-cutting-system-biber", "type": "official", "checkedAt": "2026-12-17", "note": "BIBER 产品页：火焰/等离子可组合、快速换枪"},
+        {"url": "https://www.erl-cutting.com/en/products/robot-cutting-system-biber/biber-model-series", "type": "official", "checkedAt": "2026-12-17", "note": "型号系列：ecoBIBER 为入门款，机器人固定基座"},
+        {"url": "https://bbr.news/en/robots-can-now-do-more", "type": "media", "checkedAt": "2026-12-17", "note": "2026-10 报道：BIBER 搭载 KUKA Iontec、新机控与操作台"}
+      ],
+      "credibility": "official+media",
+      "images": []
+    },
+    {
+      "id": "xingjian-robot",
+      "name": "行健机器人（哈尔滨/芜湖/安徽行健）",
+      "origin": "国内",
+      "products": ["MPKG 系列（用户提供 3000-6000；公开资料见 PKG-5000 龙门坡口自动火焰切割机、PKPR-2500 全自主编程等离子坡口机器人、智能坡口切割机器人工作站）"],
+      "positioning": "中小件坡口切割 + 船舶小零件无人化坡口；牵头制定 T/CMES 02018-2025《坡口切割机器人工作站》团体标准；与海宝等离子深度合作",
+      "robot": null,
+      "vision": "自研相机，AI+复合视觉零件识别核对；用户提供为传统 3D 结构光工件识别 + 3D 激光轮廓重构（与官方宣传口径不同，两种表述都存疑待现场验证）",
+      "strengths": ["工艺成熟，船舶/工程机械客户多（三一重机、郑煤机、中联重科等标准应用方）", "相机自研", "团体标准牵头单位"],
+      "weaknesses": ["识别效率低、软件交互体验一般（用户提供，media 级）"],
+      "techAssessment": "三条公开产品线并存：机器人工作站（中小件）、龙门火焰坡口机（大件 PKG 系列）、视觉免示教；与海宝绑定紧密",
+      "sources": [
+        {"url": "http://www.xirobot.com/products_detail/2.html", "type": "official", "checkedAt": "2026-12-17", "note": "智能坡口切割机器人工作站产品页"},
+        {"url": "http://www.xirobot.com/cpzx/p-12-12.html", "type": "official", "checkedAt": "2026-12-17", "note": "曲面板测量划线坡口切割机器人"},
+        {"url": "https://www.ttbz.org.cn/2067126221188583426.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "T/CMES 02018-2025 团体标准发布信息"},
+        {"url": "https://www.imarine.cn/215886.html", "type": "media", "checkedAt": "2026-12-17", "note": "2026-01 行健+海宝海洋工程坡口方案报道"},
+        {"url": "https://gxj.wuhu.gov.cn/qyfw/8530820.html", "type": "official", "checkedAt": "2026-12-17", "note": "芜湖工信局：PKPR-2500 全自主编程智能等离子坡口切割机器人"}
+      ],
+      "credibility": "official+media",
+      "images": []
+    },
+    {
+      "id": "minyue-tech",
+      "name": "敏越科技（北京/上海）",
+      "origin": "国内",
+      "products": ["SmartEye 激光视觉焊缝跟踪", "RobotSmart 智能决策/离线编程", "SmartVision 大视野双目结构光", "SmartCut 免示教坡口切割工作站", "SmartWeld 免示教焊接"],
+      "positioning": "具身智能焊接切割一体化；感知（SmartEye/SmartVision）+ 决策（RobotSmart）+ 执行（SmartWeld/SmartCut）全栈自研",
+      "vision": "线激光焊缝跟踪 + 双目结构光大视野视觉（用户提供'全栈自研双目结构光 + 激光视觉'与官方口径一致）",
+      "strengths": ["物理 AI 决策能力突出", "免示教工作站产品化（SmartCut 02）", "兼容 KUKA/FANUC/ABB/安川及国产机器人"],
+      "weaknesses": ["切割专注度不如焊接（坡切为其新拓展场景，消防登高车行业案例 2024）"],
+      "techAssessment": "AI 决策路线；KUKA CYBERTECH 合作切割方案有公开案例；Pre-B/B 轮融资（2026-04，涌铧投资）",
+      "sources": [
+        {"url": "http://minyuetech.com/", "type": "official", "checkedAt": "2026-12-17", "note": "官网：SmartCut 02 免示教坡口切割工作站"},
+        {"url": "http://www.minyuetech.com/4-2/", "type": "official", "checkedAt": "2026-12-17", "note": "免示教焊接系统与 SmartEye 产品页"},
+        {"url": "http://www.minyuetech.com/news-msjpkqgyyfnkcnc/", "type": "official", "checkedAt": "2026-12-17", "note": "免示教坡口切割系统消防登高车行业应用案例"},
+        {"url": "https://news.qq.com/rain/a/20260416A03J8R00", "type": "media", "checkedAt": "2026-12-17", "note": "2026-04 Pre-B 轮融资报道"},
+        {"url": "https://www.86pla.com/news/detail/62138.html", "type": "media", "checkedAt": "2026-12-17", "note": "库卡&敏越切割机器人方案"}
+      ],
+      "credibility": "official+media",
+      "images": []
+    },
+    {
+      "id": "kunshan-huaheng",
+      "name": "昆山华恒焊接股份有限公司",
+      "origin": "国内",
+      "products": ["平面坡口切割机（龙门等离子/火焰）", "自动化切割系统", "智能仓储物流"],
+      "positioning": "大件坡口切割场景（船厂拼板线）；与海宝精细等离子深度绑定",
+      "vision": "高精度激光寻位传感：实时扫描板材轮廓和 Z 向高度，板材自动校正 + 多刀坡口",
+      "strengths": ["船厂大件产能案例（2026-04 报道'助力船实现产能翻倍'）", "弧压控制厚板一次成型"],
+      "weaknesses": [],
+      "techAssessment": "龙门式构型非机械臂柔性路线，适合大板大件批量；与海宝联合方案是主要销售形态",
+      "sources": [
+        {"url": "https://wap.eworldship.com/index.php/eworldship/news/article?id=220351", "type": "media", "checkedAt": "2026-12-17", "note": "2026-04 华恒平面坡口切割机+海宝精细等离子船厂案例"},
+        {"url": "https://finance.ifeng.com/c/8s1qJG3ZnCb", "type": "media", "checkedAt": "2026-12-17", "note": "2026-04 海宝合作伙伴联合亮相造船工艺交流会"},
+        {"url": "https://baike.baidu.com/item/%E6%98%86%E5%B1%B1%E5%8D%8E%E6%81%92%E7%84%8A%E6%8E%A5%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/19980368", "type": "media", "checkedAt": "2026-12-17", "note": "公司词条（等离子平面坡口切割机产品线）"}
+      ],
+      "credibility": "media（官网未检索到，待补 official）",
+      "images": []
+    },
+    {
+      "id": "maishitan",
+      "name": "迈誓坦（上海）自动化设备有限公司",
+      "origin": "国内",
+      "products": ["龙门式等离子坡口切割解决方案"],
+      "positioning": "大件 Y 坡口高精度切割（船厂拼板线及大部件加工）",
+      "accuracy": "大件 Y 坡口留根精度误差 ±1mm 以内，一次成型免二次修整（2026-04 海宝交流会口径）",
+      "heatSource": "海宝新一代精细等离子系统",
+      "strengths": ["大件 Y 坡口 ±1mm 高精度", "割炬防碰撞、自动校枪、工艺补偿、弧压高度控制"],
+      "weaknesses": ["公开资料少，官网未检索到"],
+      "techAssessment": "龙门式构型 + 海宝技术底座；公开信息主要来自海宝渠道新闻，独立性待核",
+      "sources": [
+        {"url": "https://finance.ifeng.com/c/8s1qJG3ZnCb", "type": "media", "checkedAt": "2026-12-17", "note": "2026-04 海宝合作伙伴交流会报道：±1mm Y 坡口留根精度"},
+        {"url": "https://www.cinn.cn/hz/2026/04-07/gDanMbPk.html", "type": "media", "checkedAt": "2026-12-17", "note": "中国工业新闻网同题报道"}
+      ],
+      "credibility": "media",
+      "images": []
+    },
+    {
+      "id": "linkman",
+      "name": "北京林克曼数控技术股份有限公司",
+      "origin": "国内",
+      "products": ["LM-MOBOT（P）板材零件二次坡口切割机器人", "CutBot 迷你坡口切割机器人", "LM-HXG 全自动型钢切割机器人生产线", "LMGQ 数控管相贯线切割机"],
+      "positioning": "多行业通用坡口场景（钢构幕墙、海工造船、桥梁铁塔、工程机械）；新三板挂牌",
+      "vision": "CAD 自动对接 + 机器人二次坡口；料台任意摆放自动识别（LM-MOBOT 宣传口径）",
+      "strengths": ["20+ 年行业积累，客户含徐工、三一重机、山西平阳重工", "坡口+型钢+相贯线产品全", "国家火炬计划项目产品"],
+      "weaknesses": ["智能化（AI 视觉/免示教）声量弱于新兴竞品"],
+      "techAssessment": "机械臂坡口通用玩家，产品线宽；型钢线（LM-HXG）同时是本项目型钢产品线竞品",
+      "sources": [
+        {"url": "http://linkman.com.cn/page155?article_id=102", "type": "official", "checkedAt": "2026-12-17", "note": "官网：工程机械/煤矿机械/重型机械二次坡口应用"},
+        {"url": "https://www.lmgq-xg.com/ParentList-190886.html", "type": "official", "checkedAt": "2026-12-17", "note": "LM-MOBOT 板材二次坡口：V/Y/X 型，料台任意摆放"},
+        {"url": "https://m.jc35.com/st227575/product_1491384.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "LM-MOBOT 产品参数页（机床商务网）"}
+      ],
+      "credibility": "official+datasheet",
+      "images": []
+    },
+    {
+      "id": "shangzhi-tech",
+      "name": "熵智科技（深圳）有限公司",
+      "origin": "国内（新兴）",
+      "products": ["免示教智能切割设备（坡口切割专家）", "SC/SP 系列工业级 3D 相机"],
+      "positioning": "小批量多品种柔性生产；手+眼+脑一体化，图纸导入自动生成轨迹",
+      "vision": "高精度结构光 3D 相机拍照在线生成切割轨迹，免工装夹具、来料随意摆放",
+      "strengths": ["免编程：导入图纸自动编程", "±1mm 钝边精度，V/Y/K 坡口", "同等时间 4 倍产能（宣传口径）", "自适应钢板弯曲变形"],
+      "weaknesses": ["公开信息多为 2021-2022 宣传稿，近期动态少（B 站账号 2024 仍有更新）"],
+      "techAssessment": "免示教/免编程路线代表；SC 系列点云锐利、SP 系列抗反光是相机卖点；报道客户行业：工程机械、建筑钢结构、船舶制造、煤矿机械",
+      "sources": [
+        {"url": "https://www.vision-systems-china.com/deinews.asp?id=6093", "type": "media", "checkedAt": "2026-12-17", "note": "视觉系统设计：免示教 vs 寻位纠偏对比，±1mm 钝边精度"},
+        {"url": "https://m.imrobotic.com/integrator/11202/newsDetail/30467", "type": "media", "checkedAt": "2026-12-17", "note": "机器人在线：新一代免示教智能切割设备"},
+        {"url": "http://m.gongkong.com/News/detail?id=417222", "type": "media", "checkedAt": "2026-12-17", "note": "工控网 2021-05：国内首发免示教切坡口系统"}
+      ],
+      "credibility": "media（官网未检索到，待补 official）",
+      "images": []
+    },
+    {
+      "id": "dajie-robotics",
+      "name": "上海大界机器人科技有限公司",
+      "origin": "国内（调研中补充）",
+      "products": ["坡口切割机器人（大船重工中标项目，510 万元，2024-11 中标候选人公示）"],
+      "positioning": "船厂坡口切割机器人整包；同时是海宝合作伙伴（2026-04 交流会亮相）",
+      "strengths": ["头部船厂整包案例"],
+      "weaknesses": ["公开产品资料少"],
+      "techAssessment": "调研中发现的第八家直接竞品，用户原名单外补充",
+      "sources": [
+        {"url": "https://www.csscbidding.com/jyxx/003001/003001003/20241119/41cc75bb-41d1-4d09-9db8-17c0b51af89e.html", "type": "official", "checkedAt": "2026-12-17", "note": "大连船舶重工坡口切割机器人中标候选人公示（上海大界 510 万）"},
+        {"url": "https://finance.ifeng.com/c/8s1qJG3ZnCb", "type": "media", "checkedAt": "2026-12-17", "note": "2026-04 海宝合作伙伴交流会"}
+      ],
+      "credibility": "official+media",
+      "images": []
+    }
+  ],
+  "industryWaterLevel": {
+    "note": "从竞品公开参数收敛的行业水位，供样式卡引用；全部标 benchmark 级，不是设计依据",
+    "robotBevelCell": {"bevelTypes": ["I", "V", "Y", "X", "K"], "typicalRobot": "20-30kg 负载六轴 + 直线地轨（ERL 13m；林克曼料台任意摆放）", "accuracyClaims": ["熵智/迈誓坦均宣称 ±1mm 级留根/钝边精度"], "visionRoutes": ["线激光扫描（ERL Intelliplace、敏越 SmartEye、华恒激光寻位）", "结构光 3D 相机（熵智、行健）", "双目结构光 + 线激光混合（敏越全栈）"]},
+    "gantryBevel": {"typicalCutArea": ["3000x10000（行健 PKG-5000）", "3000x16000（海宝 XPR300 五轴龙门方案）"], "accuracyClaims": ["大件 Y 坡口留根 ±1mm（迈誓坦+海宝）"], "features": ["割炬防碰撞", "自动校枪", "弧压高度控制", "工艺补偿"]},
+    "heatSourceEcosystem": {"等离子双雄": "海宝（Hypertherm）与凯尔贝（Kjellberg）是国内坡切高端方案的主流热源；行健、华恒、迈誓坦均与海宝绑定", "凯尔贝代表机型": "HiFocus 440i neo（0.5-120mm，配 PerCut450 割炬）", "bondingNote": "热源与集成商深度绑定是行业常态，样式卡应同时记录热源品牌与集成商"}
+  }
+}

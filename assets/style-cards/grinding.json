@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-17",
+  "granularity": "工艺类别 × 典型形态",
+  "styleCards": [
+    {
+      "id": "grind-freeedge-robot-tool-type",
+      "category": "自由边打磨/倒棱",
+      "form": "机器人工具型工作站 × 钢板零件自由边",
+      "label": "机械臂持打磨工具（砂带机/盘磨 + 力控），零件固定料台，单面或双面倒角",
+      "summary": "已下料的钢板零件自由边（非焊接边）倒角/圆角打磨，船舶涂装前处理标准工序。机器人持砂带机或角磨头沿自由边行走，力控保证接触压力，视觉或图纸导入生成轨迹。双面需求用翻转变位或双工位。",
+      "caseImages": [
+        {"pageUrl": "https://csscbidding.com/jyxx/003001/003001004/20250825/5a186f89-8939-4634-9bdc-bb09d21cbcbb.html", "caption": "广东熙瑞中标上海外高桥造船'数字化零件打磨机器人工作站（小零件）'结果公告（2025-08，official）", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "http://www.gdjdxh.com/info_detail.php?InfoId=6648", "caption": "熙瑞科技介绍：高精度机器人打磨，船舶舰艇/铸锻件多领域首台套（广东省机电学会，media）", "type": "media", "checkedAt": "2026-12-17"},
+        {"pageUrl": "http://www.xirobot.com/cpzx/1011927801962106880.html", "caption": "行健智能打磨倒棱工作站：钢板零件自由边倒角（船舶/核电/工程机械，official）", "type": "official", "checkedAt": "2026-12-17"},
+        {"pageUrl": "https://wap.eworldship.com/index.php/eworldship/news/article?id=185659", "caption": "七一六所国内首套船体构件自由边打磨生产线交付（2022，media）", "type": "media", "checkedAt": "2026-12-17"}
+      ],
+      "workflow": ["零件上料至料台（人工/桁架/视觉定位）", "识别零件与自由边（图纸导入或视觉；视比特类方案内置自由边规则库自动识别轮廓）", "机器人持打磨工具沿边倒角/圆角：力控接触 + 轨迹插补", "需要时翻面加工第二面（翻转变位/双工位）", "下料，抽检倒角尺寸与表面质量"],
+      "typicalScenario": {"industries": ["船舶小组立/小零件（涂装前自由边 R 角处理）", "工程机械", "核电/钢结构"], "toolForm": "机器人末端砂带机/盘式磨头 + 恒力浮动（工具型：工件大重固定，机器人持工具主动接触）", "batch": "多品种小批量（图纸导入免示教是竞争焦点）"},
+      "industryWaterLevel": {"benchmarkRefs": ["competitors/grinding#shangrui-xirui", "competitors/bevel-cutting#xingjian-robot"], "note": "熙瑞=本项目用户指定参考；行健自由边倒角单元公开宣称效率提升 2-3 倍（media 级）"},
+      "toolHeadRefs": ["tool-heads/grinding: 待建——候选 3M 砂带/盘磨体系 + ATI 恒力执行器（engineering-sources.json 已有 3m-abrasive-handbook、ati-application-sheet 入口）"],
+      "boundaries": ["超大板/整板自由边不适合单臂工作站（考虑地轨或专机）", "工件型打磨（机器人持工件贴固定磨头）只适合小件，钢板零件不适用"],
+      "references": ["https://csscbidding.com/jyxx/003001/003001004/20250825/5a186f89-8939-4634-9bdc-bb09d21cbcbb.html", "http://www.gdjdxh.com/info_detail.php?InfoId=6648", "http://www.xirobot.com/cpzx/1011927801962106880.html", "https://www.robotsj.cn/chanyelian/2634.html", "http://cbwzsc.firstknow.cn/viewmulu.aspx?mid=65535&qi_id=2191&xuhao=20"]
+    },
+    {
+      "id": "grind-freeedge-gantry-line",
+      "category": "自由边打磨/倒棱",
+      "form": "龙门/产线型 × 大板双面自由边",
+      "label": "门架或产线级设备：大板多自由边连续倒角（七一六所产线形态）",
+      "summary": "面向大板/部件级自由边批量处理：门架横跨板面移动打磨头，或输送线串联多工位。七一六所国内首套船体构件自由边打磨生产线即此形态。",
+      "caseImages": [
+        {"pageUrl": "https://wap.eworldship.com/index.php/eworldship/news/article?id=185659", "caption": "七一六所船体构件自由边打磨生产线交付报道", "type": "media", "checkedAt": "2026-12-17"}
+      ],
+      "workflow": ["大板上台/上线", "门架移动打磨头沿边倒角（双侧布置处理双面）", "连续多工位", "下料"],
+      "typicalScenario": {"industries": ["骨干船厂大板自由边批量处理"], "batch": "大批量连续生产"},
+      "industryWaterLevel": {"benchmarkRefs": []},
+      "toolHeadRefs": [],
+      "boundaries": ["柔性差，换产慢；中小批量不经济", "本项目若做大板自由边才选此样式"],
+      "references": ["https://wap.eworldship.com/index.php/eworldship/news/article?id=185659"]
+    }
+  ]
+}

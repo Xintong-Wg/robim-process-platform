@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-17",
+  "rule": "打磨工作平面禁止无依据平板桌：必须按本资产选型并引用来源。",
+  "tableTypes": [
+    {
+      "id": "downdraft-grinding-table",
+      "label": "打磨抽风工作台（downdraft grinding table）",
+      "mechanics": [
+        "台面格栅板 + 下方风室负压抽风：粉尘从工件表面向下吸入除尘器，保护操作区呼吸带（打磨粉尘粒度细，比切割更依赖台面粉尘控制）",
+        "打磨工作站标准组成含除尘系统与安全防护（Stial E-Stial 工作站口径：机器人+力控+工具+双工位旋转台+磨具库+除尘+防护）",
+        "台高按人工上下料人机工程：约 700-900mm（行业惯例，待与客户现场核对）",
+        "承载校核：最大工件重量 + 夹具；台面刚度影响恒力打磨的一致性"
+      ],
+      "applicableScenario": "钢板零件自由边打磨/倒棱工作站的工件承载与粉尘控制",
+      "sources": [
+        {"url": "https://www.gkzhan.com/chanpin/11750500.html", "type": "datasheet", "checkedAt": "2026-12-17", "note": "Stial 柔性抛光打磨机器人工作站组成：除尘系统与防护为标配"},
+        {"url": "https://www.actdustcollectors.com/blog/water-table-vs-downdraft-table-plasma-cutting", "type": "datasheet", "checkedAt": "2026-12-17", "note": "downdraft 气流向下抽走烟尘的通用原理（粉尘进入呼吸带前捕获）"},
+        {"url": "https://www.instructables.com/Downdraft-plasma-cutting-and-grinding-table/", "type": "media", "checkedAt": "2026-12-17", "note": "切割/打磨共用 downdraft 台结构参考"}
+      ]
+    }
+  ],
+  "selectionNotes": ["自由边打磨工作站（本项目）：downdraft-grinding-table；机器人地装或台侧装，工件卧放台面，不存在高立式工件"]
+}

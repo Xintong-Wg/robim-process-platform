@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "line": "grinding",
+  "checkedAt": "2026-12-17",
+  "rule": "工具头必须有专业来源（厂家产品页/手册）；允许简化建模但必须记录简化自哪张图、省略了什么；禁止无图自建。",
+  "toolHeads": [
+    {
+      "id": "belt-grinder-force-controlled",
+      "manufacturer": "选型待定（候选体系：3M 机器人磨料 + ATI 恒力浮动执行器）",
+      "model": "砂带机/角磨头 + 恒力控制浮动机构（candidate）",
+      "role": "钢板自由边倒角/圆角打磨：机器人持工具主动接触（工具型打磨）",
+      "keySpecs": {
+        "toolForm": "砂带机（倒角量大、效率高）或盘式磨头（精修），按 3M 磨料手册选型",
+        "forceControl": "恒力浮动执行器（ATI 材料去除应用口径：法向接触力闭环）",
+        "designFactors": "负载/功率/磨料速度/夹持/磨损补偿按 3M Success Factors 核对"
+      },
+      "mountingInterface": "待查：选定具体砂带机型号后确认法兰/夹持接口；不得假设 ISO 9409-1 规格",
+      "tcpDefinition": {
+        "tip": "砂带/磨盘与工件接触的工作点",
+        "workAxis": "沿磨头轴向指向工件（垂直自由边棱线切入倒角面）",
+        "status": "candidate-待选型手册确认"
+      },
+      "weightAndCog": "待查：含浮动机构总重需校核机器人负载余量（40kg 级机器人扣掉工具重后仍覆盖打磨反力矩）",
+      "professionalSources": [
+        {"url": "https://www.3m.com/3M/en_US/metalworking-us/applications/robotic-abrasives/toolkit/", "type": "official", "checkedAt": "2026-12-11", "note": "3M Robotics Resource Toolkit：磨料/工具选型手册入口（Skill 依据层已有）"},
+        {"url": "https://www.3m.com.au/3M/en_AU/metal-working-au/applications/robotic-abrasives/success-factors/", "type": "official", "checkedAt": "2026-12-11", "note": "3M Success Factors：负载/功率/速度/夹持/磨损设计因素"},
+        {"url": "https://ati-ia.com/products/deburr/deburring_home.aspx", "type": "official", "checkedAt": "2026-12-11", "note": "ATI 材料去除应用需求入口（恒力执行器）"}
+      ],
+      "modelingStatement": "建模简化声明：具体砂带机型号未选定前，仅按'砂带机主体+浮动法兰'比例建占位模型并标注 candidate；取得厂家外形图后重建。省略项：电缆/气管/除尘软管走线。",
+      "verification": "pending"
+    }
+  ]
+}

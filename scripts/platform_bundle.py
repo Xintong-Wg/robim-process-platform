@@ -12,7 +12,7 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 BUILTIN_ASSETS = {'builtin-marker-zone'}
 SOURCE_DIRS = {'src', 'server', 'public', 'docs', 'test', 'scripts', 'cutting_library', 'dist'}
 ROOT_FILES = {'package.json', 'package-lock.json', 'index.html', 'vite.config.js',
-              '.gitignore', 'README.md', 'start-services.bat'}
+              '.gitignore', 'README.md', 'start-services.bat', '启动平台.cmd'}
 EXCLUDED_DIRS = {'node_modules', '.venv', 'venv', '.git', '__pycache__', '.pytest_cache',
                  '.runtime', '.uploads', 'backups', 'build', 'memory'}
 EXCLUDED_SUFFIXES = {'.zip', '.tgz', '.log', '.pyc', '.pyo', '.tmp'}
@@ -81,6 +81,9 @@ def source_files(root):
     for path in sorted(root.iterdir()):
         if path.is_file() and (path.name in ROOT_FILES or path.suffix == '.js'):
             yield path, path.name
+    launcher = root / 'tools/launch_platform.mjs'
+    if launcher.is_file():
+        yield launcher, 'tools/launch_platform.mjs'
 
 
 def zip_file(archive, path, name):
@@ -129,6 +132,7 @@ def referenced_assets(scenes):
 def workflow_references(scenes):
     references = set()
     for scene in scenes:
+        references.update(item['workflowId'] for item in scene.get('workflowRefs', []))
         process = scene.get('process') or {}
         for item in [process.get('workflow') or {}, *(process.get('workflowsByWorkpiece') or {}).values()]:
             if item.get('id'):
