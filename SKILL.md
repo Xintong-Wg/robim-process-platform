@@ -2,7 +2,7 @@
 name: robim-process-platform
 description: 用于 RoBIM 机器人上下料与加工场景搭建、工艺策略包扩展、逆解可达性与位姿验证，以及客户工艺方案编写。调研同类工作站，带图确认选型，依据专业 CAD 和工程资料建模、仿真并交付工艺包与场景资源包。
 metadata:
-  version: "2.3.1"
+  version: "2.5.0"
   platforms: "kimi-code, workbuddy, trae, doubao-marscode, codex, claude-code"
 ---
 
@@ -11,6 +11,10 @@ metadata:
 交付客户专属、可继续编辑的 RoBIM 平台，以及对应同一实现的验证方案。业务统一为**搬运上下料（可选） + 工艺过程（路径策略 + 位姿约束逆解）**；场景、UI、运动规划与碰撞回放复用平台母版，新工艺只扩展策略包，设备与工具按需求建模或复用。
 
 本 Skill 适配 Kimi Code、WorkBuddy、Trae（豆包 MarsCode）、Codex、Claude Code。所有相对路径（`scripts/`、`references/`、`assets/`）均以本 `SKILL.md` 所在目录为基准；多 Agent 安装与调用方式见 [多 Agent 安装指南](references/agent-setup.md)。
+
+## 平台调用总规则（强制）
+
+平台源码与 Skill 分仓维护。Skill 首次使用时只部署一次平台源码，记录 `delivery/platform-lock.json`；后续方案生成必须复用该源码，在真实浏览器中完成工艺、场景、规划和回放调试。确认效果后，才生成 `*.station.zip`，如需 EXE 再从锁定提交的干净副本构建独立 Release。不得用 Release EXE 替代源码调试，不得把平台源码、Skill 和工艺包混成一个交付包。完整流程、锁定字段、停止条件和禁止事项见[平台部署、复用与发布闭环](references/platform-deployment.md)，进入任何项目必须先执行该规范。
 
 ## 开始前
 
@@ -111,7 +115,7 @@ python scripts/init_project.py --destination <新项目目录> --name <项目名
 
 不写开场白、启动教程、建模流水账、字段清单或重复总结。详细验收与工程证据另存；影响方案的失败、未验证项和限制在相关段内点明。
 
-分别提供可独立安装的工艺包和场景资源包，项目整包按交付范围附带。在干净项目里按场景清单安装锁定依赖并复验浏览器加载、规划与回放，保存包的安装和复验记录。
+交付工作站时必须遵循 [整站 ZIP v1](references/package-contract.md#6-整站-zip-v1)。先发布工艺包，再绑定场景、测试零件和仿真任务，用 `scripts/package_station.py --scene 场景资源包.zip --process 工艺包.zip --output 项目名.station.zip` 生成一个可在项目库导入的主交付文件。额外工艺包重复 `--process`。不能用项目源码压缩包代替。独立包可作为维护附件。用目标平台在隔离空库预检、确认并导入，核对组件、流程版本、设备、零件、任务和轨迹，复验浏览器加载、规划与回放，保存实际验收记录；未实测项明确标注。
 
 将实际验证结果写入 `delivery/verification.json`（结构见 `assets/verification.example.json`）。每条结论区分已验证、失败、未验证、估算，并关联测试、截图或报告路径；未执行的检查不能填写通过。
 

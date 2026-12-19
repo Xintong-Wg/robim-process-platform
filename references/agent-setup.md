@@ -24,3 +24,5 @@
 3. **浏览器验收**：优先使用当前 Agent 自带的浏览器工具（如 Kimi Code 内置浏览器）打开 `http://localhost:4174` 验证规划与回放；无浏览器工具时明确标注“运动与干涉未验证”，不得伪造通过结论。
 4. **文件编码**：`SKILL.md`、脚本模板和 JSON 一律使用 UTF-8（无 BOM）。Windows 终端运行 Python 出现中文乱码时，设置 `PYTHONIOENCODING=utf-8`。
 5. **安全边界**：不自动上传程序、不连接或驱动真实机器人；覆盖已有安装目录或母版资产前必须确认 `--force` / `--overwrite` 意图。
+6. **平台只部署一次**：首次项目初始化时按[平台部署、复用与发布闭环](platform-deployment.md)定位或拉取平台源码、执行一次环境配置并写入 `delivery/platform-lock.json`。后续调用只复用锁定源码，不重新下载、复制或切换到 Release EXE。
+7. **调试优先源码**：Skill 先生成和修改工艺包、场景包及测试数据，再在锁定源码平台中通过浏览器完成规划与回放；只有验证记录完整后，才生成 `*.station.zip` 或构建独立 Release。

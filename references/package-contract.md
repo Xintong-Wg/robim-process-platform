@@ -73,3 +73,23 @@ export function register({ registerProcessStrategy, THREE }) {
 
 - **设备资源包（`device-asset`）** 提供平台资产条目与网格/URDF。可动结构保留 link/joint/axis 或参数化定义。
 - **项目交付包（`project-bundle`）** 包含客户场景、锁定的设备及工艺依赖、所引用的流程版本、需求、验收和方案文档。
+
+## 6. 整站 ZIP v1
+
+一个 `*.station.zip` 对应一个可编辑工作站。网站分发与本地文件使用同一格式：下载后在「项目库 → 导入」直接打开 ZIP，不需要解压或按顺序选择多个文件。不包含平台、Skill、缓存、脚本启动器或用户目录。旧独立包仍用于发布与维护。JSON 使用 UTF-8。
+
+```text
+robim-package.json                       整站清单
+scene.json                               场景、流程绑定、仿真任务及测试零件
+assets.json                              设备与零件网格的资产记录数组
+assets/<assetId>/<file>                  对应记录 files 列举的全部本地文件
+processes/<packageId>/robim-package.json 原工艺清单（原始字节不变）
+processes/<packageId>/<file>             已发布入口、workflowTemplates 及其余声明文件
+```
+
+- 不加外层目录。根沿用 `schemaVersion: 1`、`kind: scene-package`、`contractVersion: 1`，另设 `stationVersion: 1`，`requiredCapabilities` 包含 `station-zip-v1`。根 `files` 为所有其他文件的相对路径和 SHA256，包含内层清单。路径使用 `/`，不得重复、越界、加密或使用符号链接。上限 1 GiB ZIP、2 GiB 展开、5000 项、4 MiB 根清单。
+- `dependencies` 每项使用 `kind: process-package`、`id`、精确 `version`、`manifestSha256`。按依赖先后排列，包集合必须与 `workflowRefs[].packageId` 一致。清单和场景的 `workflowRefs` 相同，必须满足第 4 节；内层工艺包是唯一流程发布源，不能用场景快照替代。
+- `scene.json` 的 `id`、`name`、`instances[]`、`workflowBindings` 与 `process` 为唯一数据源。`process.tasks[].workpieceIds` 引用 `process.workpieces[].id`。测试零件可内嵌轮廓、厚度、位姿与工艺属性；使用 `meshAssetId` 时随包带齐模型。`operations[]` 按 `taskId`、`workpieceId`、流程版本和节点绑定。`trajectories` 以工序 ID 为键，允许未规划。禁止单独维护重复的任务或零件副本。
+- 生成：`python scripts/package_station.py --scene scene.zip --process grinding.zip --output demo.station.zip`。输入为已发布包 ZIP 或目录。保留零件和轨迹，不修改原件。生成后必须用目标平台做空库验收。
+- 预检 `POST /api/import/preview` 提交 `file`，返回统计和整包 SHA256；校验和不代表发布者身份。用户确认可信后 `POST /api/import/execute` 再提交同一文件、`trustedSha256` 和 `conflict`。禁止自动确认陌生来源。工艺 ESM 在导入后由平台加载，预检不运行它。
+- 安装位置相对于用户资源库：`packages/process-package/<id>` → `workflows`（含 `versions`）→ `assets.json` 与 `assets/` → `scenes/<id>.json`。任务与零件随场景显示，测试件可用已有导出功能。相同依赖复用，不覆盖冲突的工艺、流程版本或模型。相同场景 ID 默认 `rename` 导入副本，`skip` 跳过整站，`overwrite` 先备份旧场景。导入后打开场景，不自动运行。
